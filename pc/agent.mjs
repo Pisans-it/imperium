@@ -7,6 +7,8 @@ import {createInterface} from 'node:readline'
 import {setTimeout as wait} from 'node:timers/promises'
 import {url,key} from '../config.mjs'
 import {validate} from './control.mjs'
+import {receiver} from './access.mjs'
+let inbox,nextAccess=0
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const boot=randomUUID()
@@ -55,6 +57,7 @@ async function pair(){
  throw Error('Codice scaduto. Riavvia il programma.')
 }
 function log(line){
+ if(state.task==='access')return
  console.log(line)
  // Keep local paths, free-form diagnostics and the browser console off the network.
  if(!/^(?:Runner definitivo|Attività |Dashboard |Unità |Controllate |Verifiche |Campanelle |[0-9]+ (?:OK|incompleta|pagina)|enea |verifica |Login necessario)/i.test(line))return
@@ -68,7 +71,7 @@ function stop(){
  if(child.connected)child.send({stop:true})
  setTimeout(()=>{if(worker===child)child.kill()},5000).unref()
 }
-function execute(cmd){
+async function execute(cmd){
  const action=validate(cmd,state)
  if(action.stop)return stop()
  if(!Array.isArray(action)){
@@ -77,16 +80,36 @@ function execute(cmd){
    worker.send(action);return
  }
  if(worker)throw Error('Occupato')
+ let credentials
+ if(cmd.task==='access'){
+   if(!inbox||Date.now()<nextAccess)throw Error('Accesso non disponibile')
+   const once=inbox
+   inbox=null
+   nextAccess=Date.now()+30000
+   credentials=await once.open(cmd.value,last)
+   if(stopping)return
+ }
  state={id:randomUUID(),task:cmd.task,status:'running',start:Date.now(),log:[],options:[]}
  worker=fork(join(root,'alatin-local.mjs'),action,{cwd:root,env:{...process.env,ALATIN_SLOT:slot},silent:true,windowsHide:true,execArgv:[]})
  for(const input of [worker.stdout,worker.stderr])createInterface({input}).on('line',log)
  worker.on('error',()=>console.error('Errore di avvio'))
  worker.on('message',msg=>{
+  if(cmd.task==='access'){
+   if(msg.ready&&credentials&&state.status==='running'){
+    worker.send({credentials})
+    credentials=null
+   }
+   if(['ok','active','failed'].includes(msg.result)){
+    state.log=[[new Date().toLocaleTimeString('it-IT'),{ok:'Accesso confermato',active:'Profilo già connesso. Account invariato.',failed:'Accesso non confermato. Controlla i dati o accedi dal PC.'}[msg.result]]]
+   }
+   return
+  }
   if(state.status!=='running'||!Array.isArray(msg.options))return
   if(msg.options.length>120){console.error('Restringi la ricerca.');stop();return}
   Object.assign(state,{status:'select',question:randomUUID(),prompt:'Scegli le attività',options:msg.options.map(s=>s.slice(0,170))})
  })
  worker.on('close',code=>{
+  credentials=null
   state.status=state.status==='stopping'?'stopped':code===0?'done':'error'
   state.end=Date.now();state.options=[];worker=null
  })
@@ -102,10 +125,12 @@ async function main(){
  console.log('Imperium attivo. Lascia aperta la finestra. Ctrl+C per disconnettere.')
  process.on('SIGINT',()=>{stopping=true;stop()})
  let contact=Date.now()
+ const supported=readFileSync(join(root,'alatin-local.mjs'),'utf8').includes('--phone-access')
  while(!stopping){
+   if(supported&&!worker&&!inbox&&Date.now()>=nextAccess)inbox=await receiver()
    const start=Date.now()
    let data
-   try{data=await rpc('sync',{snapshot:state})}
+   try{data=await rpc('sync',{snapshot:{...state,accessKey:worker?null:inbox?.pub,accessV1:supported}})}
    catch{
      if(Date.now()-contact>30000)throw Error('Collegamento perso. Sessione interrotta.')
      await wait(3000);continue
@@ -114,7 +139,7 @@ async function main(){
    contact=Date.now()
    if(!stopping&&data.command&&data.seq>last&&contact-start<data.ttl*1000){
      last=data.seq
-     try{execute(data.command)}catch{console.error('Richiesta non valida o scaduta.')}
+     try{await execute(data.command)}catch{console.error('Richiesta non valida o scaduta.')}
      continue
    }
    await wait(worker?1800:4500)

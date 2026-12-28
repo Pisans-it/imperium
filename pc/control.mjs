@@ -6,6 +6,10 @@ export function validate(data,state){
    return {answer:[...new Set(chosen)].join(',')}
  }
  if(op!=='run'||['running','select','stopping'].includes(state.status))throw Error('Stato non valido')
+ if(task==='access'){
+   if(typeof value!=='string'||value.length>3300||!/^[A-Za-z0-9+/]{512}\.[A-Za-z0-9+/]{16}\.[A-Za-z0-9+/]{40,}={0,2}$/.test(value))throw Error('Accesso non valido')
+   return ['--phone-access']
+ }
  const modes={units:'--units',levels:'--levels',bells:'--bells',pending:'--pending',check:'--check',test:'--test',batch:'--run',enea:'--run'}
  if(typeof task!=='string'||!Object.hasOwn(modes,task))throw Error('Attività non ammessa')
  const args=[modes[task]]

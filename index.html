@@ -36,6 +36,15 @@
 <section id="home" hidden>
 <div class="card devices"><div class="row"><label for="device">Computer</label><span id="online">Offline</span></div>
 <div class="row"><select id="device"></select><button id="add">+ Associa PC</button></div>
+<button id="open-access" type="button" disabled>Accedi ad Alatin</button>
+<p id="access-hint"></p>
+<form id="alatin-access" hidden autocomplete="off">
+<h3 id="access-title"></h3>
+<p>Usa solo un PC di fiducia. Il telefono cifra i dati per questo profilo. Il PC li decifra e accede ad Alatin. Una sessione già attiva resta invariata.</p>
+<label for="a-email">Email Alatin</label><input id="a-email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" required>
+<label for="a-pass">Password Alatin</label><input id="a-pass" type="password" maxlength="256" autocomplete="off" required>
+<div class="row"><button id="cancel-access" type="button">Annulla</button><button class="primary" id="submit-access">Accedi sul PC</button></div>
+</form>
 <form id="pair" hidden><label for="pin">Codice del PC · valido 5 minuti</label><input id="pin" maxlength="24" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
 <button class="primary">Richiedi associazione</button><p id="pairmsg"></p></form></div>
 <div id="desk" class="layout" hidden>

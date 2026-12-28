@@ -18,6 +18,12 @@ Per gestirli dal telefono chiudi eventuali finestre Avvia-Remoto.cmd e avvia Avv
 
 Usa un solo comando alla volta per profilo. Se avvii un’attività in locale, seguila e fermala in locale. Vale lo stesso per il telefono. Chiunque usi lo stesso utente Windows può accedere ai tre profili. I tre login Alatin devono essere distinti e autorizzati.
 
+## Accesso ad Alatin dal telefono
+
+Prima di allontanarti dal PC, aggiorna insieme il runner e la cartella imperium. Chiudi e riapri il collegamento remoto quando non sono in corso attività. Se il profilo è già associato, mantieni la stessa cartella e lo stesso utente Windows. Dal telefono seleziona il PC e il profilo, scegli **Accedi ad Alatin**, inserisci i dati Alatin e controlla il registro. Puoi usare **Controlla accesso** prima di procedere. Una sessione già aperta resta invariata. Per cambiare account usa un altro profilo o disconnettiti sul PC.
+
+Usa esclusivamente PC e profili di cui ti fidi. L’app e il PC trattano la password in memoria. Il telefono cifra i dati con AES-GCM e protegge la chiave usando RSA-OAEP con la chiave pubblica ricevuta tramite Supabase. Il servizio di associazione e chi pubblica il sito devono essere fidati. Il comando cifrato scade dopo 20 secondi se non ritirato. Il PC usa la pagina ufficiale di Alatin e conserva la sessione Chrome. Nessun accesso automatico a Google, CAPTCHA o altri passaggi aggiuntivi. In quei casi completa l’accesso sul PC.
+
 ## Primo collegamento
 
 1. Sul PC configura il runner e accedi ad Alatin con il suo profilo Chrome. Chiudi la finestra del login.

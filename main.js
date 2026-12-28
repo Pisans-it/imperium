@@ -1,5 +1,6 @@
 import {createClient} from '@supabase/supabase-js'
 import {url,key} from './config.mjs'
+import {seal} from './pc/access.mjs'
 // Keep unverified logins in the tab. Persist only an explicitly trusted session.
 const storage={
  getItem(k){return sessionStorage.getItem(k)??localStorage.getItem(k)},
@@ -21,7 +22,7 @@ const tasks={
  enea:['Enea','Cruciverba di Enea','Apri Verba Conserta e completa le definizioni rimaste nel cruciverba di Enea.','','Avvia Enea','M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18M4 5h4M4 7h4M16 17h4M16 19h4'],
  batch:['Gruppo rapido','Sequenza predefinita','Esegui le unità 61, 165, 62 e 77, seguite dal cruciverba di Enea.','','Avvia gruppo','M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5']
 }
-const names={login:'Accesso ad Alatin',check:'Controllo accesso',test:'Test offline'}
+const names={access:'Accesso ad Alatin',check:'Controllo accesso',test:'Test offline'}
 const labels={idle:'Pronto',running:'In corso',select:'Scegli attività',done:'Terminato',error:'Da controllare',stopping:'Arresto…',stopped:'Interrotto'}
 let mode, state={}, connected=false, question, timer, frozen=false
 const inputs={}
@@ -222,6 +223,33 @@ $('block').onclick=safe(async()=>{
   await rpc('block');await refresh()
  }
 })
+let target
+function closeAccess(){
+ target=null
+ $('alatin-access').reset()
+ $('alatin-access').hidden=true
+}
+$('cancel-access').onclick=closeAccess
+window.addEventListener('pagehide',closeAccess)
+$('open-access').onclick=()=>{
+ if(!connected||!current?.snapshot?.accessKey)return
+ target={id:current.id,seq:current.seq,pub:current.snapshot.accessKey}
+ $('access-title').textContent='Accesso Alatin · '+current.name
+ $('alatin-access').hidden=false
+ $('a-email').focus()
+}
+$('alatin-access').onsubmit=safe(async()=>{
+ const chosen=target
+ if(!chosen)return
+ const sealed=seal(chosen.pub,chosen.seq+1,$('a-email').value.trim(),$('a-pass').value)
+ $('a-pass').value=''
+ const value=await sealed
+ if(chosen!==target||!connected||current?.id!==chosen.id||current.seq!==chosen.seq||current.snapshot.accessKey!==chosen.pub)
+   throw Error('Profilo cambiato. Riapri il modulo.')
+ closeAccess()
+ await sendCommand({op:'run',task:'access',value})
+ notice('Richiesta inviata. Controlla l’esito nel registro del profilo.')
+})
 function update(){
  $('desk').hidden=!current
  $('revoke').disabled=!current
@@ -229,6 +257,11 @@ function update(){
  $('online').className=current?.online?'ok':''
  $('online').textContent=!current?'Nessun PC':!current.online?'Offline':current.busy||waiting?'Invio…':'Online'
  state={status:'idle',log:[],options:[],...current?.snapshot}
+ const canAccess=connected&&!!state.accessKey&&!['running','select','stopping'].includes(state.status)
+ if(target&&(!canAccess||current.id!==target.id||current.seq!==target.seq||target.pub!==state.accessKey))closeAccess()
+ $('open-access').hidden=!current
+ $('open-access').disabled=!canAccess
+ $('access-hint').textContent=!current?'':!current.online?'Avvia il collegamento sul PC.':!state.accessV1?'Per accedere aggiorna e riavvia il programma remoto sul PC.':canAccess?'':state.task==='access'&&['done','error','stopped'].includes(state.status)?'Attendi 30 secondi prima di riprovare.':'Attendi che il profilo sia libero.'
  const box=$('history')
  box.replaceChildren()
  for(const entry of current?.history||[]){

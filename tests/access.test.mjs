@@ -15,6 +15,7 @@ test('Isolamento, MFA, pairing, scadenze, revoca e consegna singola',async t=>{
  create function auth.jwt() returns jsonb language sql as $$select current_setting('fake.jwt',true)::jsonb$$;
  create function auth.uid() returns uuid language sql as $$select (auth.jwt()->>'sub')::uuid$$;`)
  await db.exec(readFileSync('supabase/migrations/20261228103029_imperium_access.sql','utf8'))
+ await db.exec(readFileSync('supabase/migrations/20261228212020_phone_access.sql','utf8'))
  const users=[crypto.randomUUID(),crypto.randomUUID()]
  for(const u of users)await db.exec(`insert into auth.users values ('${u}','test@example.invalid',now(),null);
  insert into auth.sessions values ('${u}','${u}','${u}','aal2',null);
@@ -67,6 +68,14 @@ test('Isolamento, MFA, pairing, scadenze, revoca e consegna singola',async t=>{
  await db.exec("reset role;update auth.sessions set aal='aal1'")
  await role(null);assert.deepEqual(await take(),{})
  await db.exec("reset role;update auth.sessions set aal='aal2'")
+ await role(null)
+ await pc('sync',{snapshot:{status:'idle',accessKey:'test'}})
+ await role(users[0])
+ const access={op:'run',task:'access',value:'a'.repeat(512)+'.'+'b'.repeat(16)+'.'+'c'.repeat(60)}
+ await assert.rejects(phone('send',{id,seq:seq+3,command:{...access,value:'plain'}}),/non disponibile/)
+ await phone('send',{id,seq:seq+3,command:access})
+ await role(null);assert.deepEqual((await take()).command,access)
+ assert.deepEqual(await take(),{})
  await role(users[0]);await phone('revoke',{id})
  await role(null);assert.equal(await take(),null)
 })

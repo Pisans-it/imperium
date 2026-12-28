@@ -20,3 +20,8 @@ summary{cursor:pointer;font-weight:600}details{margin:16px 0}details button{marg
 #auth label.trust{display:flex;align-items:center;gap:10px;cursor:pointer}
 #auth #trust{width:20px;height:20px;margin:0;padding:0;accent-color:#153f36;flex:none}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}body{padding-bottom:env(safe-area-inset-bottom)}}
+#open-access{margin-top:14px;width:100%;font-weight:650;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px}
+#access-hint:empty{display:none}
+#alatin-access{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+#alatin-access input{width:100%;font-size:16px;margin:6px 0 12px}
+#alatin-access .primary{margin:0;flex:1}
