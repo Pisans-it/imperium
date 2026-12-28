@@ -17,3 +17,6 @@ summary{cursor:pointer;font-weight:600}details{margin:16px 0}details button{marg
 .dark .banner,.dark #tabs [aria-pressed=true]{color:#173e35}.dark #log div{border-color:var(--line)}.dark #stop{color:#ffb39e}
 .dark #tabs [aria-pressed=true]{color:#92e7bf}.dark small{color:#f4c89d}.dark .banner small{color:#764927}
 @media(max-width:760px){#auth{grid-template-columns:1fr}.banner{background-size:61% auto}.banner h1{font-size:32px}.banner small{font-size:9px;letter-spacing:1px}.devices{padding:15px}.devices button{padding:11px 9px}.live{min-height:290px}.card{min-width:0}#tools button{padding:4px}.brand{font-size:22px}#notice{font-size:14px}}
+#auth label.trust{display:flex;align-items:center;gap:10px;cursor:pointer}
+#auth #trust{width:20px;height:20px;margin:0;padding:0;accent-color:#153f36;flex:none}
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}body{padding-bottom:env(safe-area-inset-bottom)}}

@@ -1,6 +1,16 @@
 import {createClient} from '@supabase/supabase-js'
 import {url,key} from './config.mjs'
-const client=createClient(url,key,{auth:{storage:sessionStorage}})
+// Keep unverified logins in the tab. Persist only an explicitly trusted session.
+const storage={
+ getItem(k){return sessionStorage.getItem(k)??localStorage.getItem(k)},
+ setItem(k,v){
+   if(sessionStorage.getItem(k)===null&&localStorage.getItem(k)!==null)localStorage.setItem(k,v)
+   else sessionStorage.setItem(k,v)
+ },
+ removeItem(k){sessionStorage.removeItem(k);localStorage.removeItem(k)}
+}
+const sessionKey='imperium-auth'
+const client=createClient(url,key,{auth:{storage,storageKey:sessionKey}})
 const auth=client.auth
 const $=id=>document.getElementById(id)
 const tasks={
@@ -179,6 +189,11 @@ $('mfa').onsubmit=safe(async()=>{
  const code=$('code').value
  $('code').value=''
  await checked(auth.mfa.challengeAndVerify({factorId:factor,code}))
+ const verified=sessionStorage.getItem(sessionKey)
+ if(verified&&$('trust').checked){
+   localStorage.setItem(sessionKey,verified)
+   sessionStorage.removeItem(sessionKey)
+ }
  await enter()
 })
 async function enter(){

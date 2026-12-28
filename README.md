@@ -2,7 +2,13 @@
 
 [Apri Imperium](https://imperium-pisans.pages.dev/) dal telefono. Verifica sempre il dominio prima di inserire credenziali o codici.
 
-Pannello personale per Android e PC. Ogni utente accede con email, password e codice TOTP. Il servizio Windows si avvia solo a richiesta. È richiesto il runner locale Alatin 3.1, distribuito separatamente.
+Pannello personale per Android, iPhone, iPad e PC. Ogni utente accede con email, password e codice TOTP. Il servizio Windows si avvia solo a richiesta. È richiesto il runner locale Alatin 3.1, distribuito separatamente.
+
+[Codice su GitHub](https://github.com/Pisans-it/imperium) · [Pannello locale Windows](http://127.0.0.1:38731/) dopo aver aperto Apri-Alatin.cmd.
+
+Su iPhone e iPad apri il sito in Safari e scegli Condividi → Aggiungi alla schermata Home. Se disponibile, attiva Apri come app web. Su Android usa il menu di Chrome. Accedi dall’icona dopo averla aggiunta.
+
+“Ricorda questo dispositivo” conserva la sessione verificata nel browser. Deselezionalo sui dispositivi condivisi. Chi ha accesso al browser sbloccato può usare la sessione. Usa Esci per scollegarti. Un altro browser, una nuova installazione, la cancellazione dei dati o una sessione scaduta richiedono un nuovo accesso con 2FA.
 
 ## Primo collegamento
 

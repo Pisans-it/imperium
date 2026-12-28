@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Imperium · Area personale</title><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#153f36"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imperium">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/mobile.css"><script type="module" src="/main.js"></script></head>
 <body>
 <header><nav><div class="brand"><img src="/icon.svg" width="40" height="40" alt="">Imperium</div>
@@ -21,6 +25,8 @@
 <div id="enroll" hidden><p>Scansiona il QR nell’app di autenticazione. Sullo stesso telefono usa la chiave manuale e salvala solo nell’autenticatore.</p>
 <img id="qr" alt="QR per l’autenticatore"><details><summary>Mostra chiave manuale</summary><code id="secret"></code></details></div>
 <label for="code">Codice dell’autenticatore</label><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+<label class="trust"><input type="checkbox" id="trust" checked> Ricorda questo dispositivo</label>
+<p>Resterai connesso fino all’uscita o alla scadenza della sessione. Deseleziona sui dispositivi condivisi.</p>
 <button class="primary">Verifica</button></form>
 </div>
 <aside class="card guide"><small>PRIMO ACCESSO</small><h2>Collega il computer</h2>
