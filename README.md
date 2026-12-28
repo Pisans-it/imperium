@@ -10,6 +10,14 @@ Su iPhone e iPad apri il sito in Safari e scegli Condividi → Aggiungi alla sch
 
 “Ricorda questo dispositivo” conserva la sessione verificata nel browser. Deselezionalo sui dispositivi condivisi. Chi ha accesso al browser sbloccato può usare la sessione. Usa Esci per scollegarti. Un altro browser, una nuova installazione, la cancellazione dei dati o una sessione scaduta richiedono un nuovo accesso con 2FA.
 
+## Tre profili sullo stesso PC
+
+Usa il pacchetto Windows con il selettore dei profili. In Apri-Alatin.cmd scegli un profilo, premi Accedi ad Alatin e chiudi Chrome dopo il login. Ripeti per ogni account. Il profilo 1 usa il login già presente. Puoi aprire i tre profili locali in schede separate.
+
+Per gestirli dal telefono chiudi eventuali finestre Avvia-Remoto.cmd e avvia Avvia-Tre-Profili.cmd. Si aprono tre finestre numerate. Associa ciascuna al medesimo account Imperium e verifica la mail sul PC. Il primo profilo mantiene l’eventuale associazione precedente con il suo nome originale. Seleziona un profilo alla volta dal menu dei PC. Cambiare profilo lascia in esecuzione le altre attività.
+
+Usa un solo comando alla volta per profilo. Se avvii un’attività in locale, seguila e fermala in locale. Vale lo stesso per il telefono. Chiunque usi lo stesso utente Windows può accedere ai tre profili. I tre login Alatin devono essere distinti e autorizzati.
+
 ## Primo collegamento
 
 1. Sul PC configura il runner e accedi ad Alatin con il suo profilo Chrome. Chiudi la finestra del login.

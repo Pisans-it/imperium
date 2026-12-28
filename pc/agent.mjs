@@ -11,7 +11,9 @@ import {validate} from './control.mjs'
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const boot=randomUUID()
 const folder=join(process.env.LOCALAPPDATA,'Imperium')
-const file=join(folder,'device.dpapi')
+const slot=process.argv[2]??'1'
+if(!/^[123]$/.test(slot))throw Error('Profilo non valido')
+const file=join(folder,slot==='1'?'device.dpapi':'device-'+slot+'.dpapi')
 let worker,token,open=false,last=0,stopping=false
 let state={status:'idle'}
 function protect(text,mode){
@@ -45,7 +47,7 @@ async function pair(){
    if(!accepted||Date.now()>=deadline)throw Error('Associazione annullata')
    token=randomBytes(32).toString('hex')
    const encrypted=protect(token,'save')
-   if(!await rpc('approve',{...request,code,name:'PC '+boot.slice(0,5)}))throw Error('Richiesta scaduta')
+   if(!await rpc('approve',{...request,code,name:'Profilo '+slot+' · PC '+boot.slice(0,5)}))throw Error('Richiesta scaduta')
    mkdirSync(folder,{recursive:true})
    writeFileSync(file,encrypted,{flag:'wx'})
    return
@@ -76,7 +78,7 @@ function execute(cmd){
  }
  if(worker)throw Error('Occupato')
  state={id:randomUUID(),task:cmd.task,status:'running',start:Date.now(),log:[],options:[]}
- worker=fork(join(root,'alatin-local.mjs'),action,{cwd:root,silent:true,windowsHide:true,execArgv:[]})
+ worker=fork(join(root,'alatin-local.mjs'),action,{cwd:root,env:{...process.env,ALATIN_SLOT:slot},silent:true,windowsHide:true,execArgv:[]})
  for(const input of [worker.stdout,worker.stderr])createInterface({input}).on('line',log)
  worker.on('error',()=>console.error('Errore di avvio'))
  worker.on('message',msg=>{
@@ -90,7 +92,9 @@ function execute(cmd){
  })
 }
 async function main(){
+ console.log('Imperium | Profilo Alatin '+slot)
  if(!existsSync(join(root,'alatin-local.mjs')))throw Error('Installa la cartella imperium accanto ad alatin-local.mjs')
+ if(slot!=='1'&&!readFileSync(join(root,'alatin-local.mjs'),'utf8').includes('process.env.ALATIN_SLOT'))throw Error('Aggiorna il runner alla versione con tre profili.')
  if(!existsSync(file))await pair()
  else token=protect(readFileSync(file,'utf8'),'load')
  if(!await rpc('open')){unlinkSync(file);throw Error('Dispositivo revocato. Riavvia per associarlo di nuovo.')}
