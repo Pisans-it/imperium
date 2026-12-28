@@ -1,0 +1,19 @@
+main{max-width:1020px}.brand{font:600 24px Georgia;gap:12px}#theme{font-size:21px;padding:4px 12px}
+#auth{grid-template-columns:1fr .9fr}#auth form{padding:0;border:0}
+#auth p,.devices p,details p{font-size:14px;margin:6px 0 16px}
+input:not([type=checkbox]),select{border:1px solid #becfc7;width:100%;padding:12px;background:#fafcf9;color:inherit;font-size:16px;border-radius:10px;margin-bottom:16px}
+button.primary{width:100%}button.link{border:0;color:var(--accent);display:inline-flex;font-size:13px;padding:10px 6px;margin-top:8px}
+.guide{background:#e8eee1;border:0}.guide h2{margin:8px 0 25px;font:29px Georgia}
+ol{list-style:none;padding:0;counter-reset:guide}li{padding-left:48px;position:relative;counter-increment:guide}
+li:before{content:counter(guide,upper-roman);font:16px/34px Georgia;color:white;text-align:center;width:34px;background:#315a4b;border-radius:50%;position:absolute;left:0}
+#qr{width:180px;max-width:100%;display:block;margin:auto;background:white}code{overflow-wrap:anywhere;user-select:all}
+summary{cursor:pointer;font-weight:600}details{margin:16px 0}details button{margin:12px 0}
+#notice:not(:empty),#error:not(:empty){border-radius:12px;padding:13px 15px;background:#f9e3ca;color:#702b11;margin:12px 0}
+#error:not(:empty){position:sticky;bottom:15px}
+.devices{margin-bottom:20px;padding:18px 25px}.devices select{min-width:0;flex:1;margin:7px 0}.devices form{margin-top:12px}
+#online{display:block}#history p{margin:12px 0}#device{max-width:75%}
+.dark{color-scheme:dark;--ink:#ecf4eb;--muted:#c0cdc9;--line:#40544c;--accent:#22765c;background:#10231f}
+.dark .card,.dark header,.dark button:not(.primary),.dark select,.dark input:not([type=checkbox]),.dark #value{background:#1b332d;color:#eef6e9}
+.dark .banner,.dark #tabs [aria-pressed=true]{color:#173e35}.dark #log div{border-color:var(--line)}.dark #stop{color:#ffb39e}
+.dark #tabs [aria-pressed=true]{color:#92e7bf}.dark small{color:#f4c89d}.dark .banner small{color:#764927}
+@media(max-width:760px){#auth{grid-template-columns:1fr}.banner{background-size:61% auto}.banner h1{font-size:32px}.banner small{font-size:9px;letter-spacing:1px}.devices{padding:15px}.devices button{padding:11px 9px}.live{min-height:290px}.card{min-width:0}#tools button{padding:4px}.brand{font-size:22px}#notice{font-size:14px}}

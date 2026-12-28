@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200">
+<defs>
+<g id="tree"><path fill="#285944" d="M-1 0v-24Q-20-26 0-128Q18-38 2-23V0Z"/><path fill="#164434" d="M0-128Q18-38 2-23L0-21Z"/></g>
+<g id="arch"><path fill="#b96643" d="M0 0H82V137H69V60A26 30 0 0 0 17 60V137H0Z"/><path fill="#df9764" d="M0 0H82V137H76V60A32 33 0 0 0 12 60V137H0Z"/><path fill="none" stroke="#f3b577" stroke-width="2" d="M4 62A40 43 0 0 1 82 48M0 13H82M0 19H82M0 64H13M75 64H82M1 93H12M75 93H82M44 20V28M22 24L27 32M66 24L61 32"/></g>
+</defs>
+<circle fill="#eda35e" cx="366" cy="85" r="63"/>
+<path fill="#fffae9" d="M91 80h203q-10-10-36-8-12-25-47-10-31-9-53 12zM410 38h125q-20-5-29-4-10-20-37-4z"/>
+<path fill="#d9cfad" d="M0 200Q175 72 287 122Q410 161 640 42V200"/>
+<path fill="#a5ad87" d="M58 200Q172 116 296 137T640 89V200"/>
+<path fill="#758e72" d="M132 200Q270 99 473 148L640 98V200"/>
+<g transform="translate(207 125) rotate(-8)"><use href="#arch" transform="scale(.56)"/><use href="#arch" transform="translate(45 0) scale(.65)"/><use href="#arch" transform="translate(98 0) scale(.74)"/><use href="#arch" transform="translate(158 0) scale(.86)"/><use href="#arch" transform="translate(228 0)"/><use href="#arch" transform="translate(309 0) scale(1.13)"/><use href="#arch" transform="translate(401 0) scale(1.3)"/><path fill="#a4563b" d="M0-3H500V2H0Z"/></g>
+<path fill="#416c56" d="M64 200Q193 138 319 177Q475 217 640 104V200"/>
+<use href="#tree" transform="translate(185 185) scale(.69)"/><use href="#tree" transform="translate(163 195) scale(.52)"/>
+<use href="#tree" transform="translate(559 183) scale(1.25)"/><use href="#tree" transform="translate(590 185) scale(.92)"/><use href="#tree" transform="translate(527 186) scale(.6)"/>
+<path fill="#214d3e" d="M317 200Q462 183 523 154T640 140V200M100 200Q178 157 281 200"/>
+<path fill="none" stroke="#3b5846" stroke-width="2" d="M237 39q6-2 12 4 3-9 13-9m4-13q5 0 8 4 2-6 8-7m-2 32q4-1 8 3 2-6 7-6"/>
+</svg>

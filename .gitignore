@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+supabase/.temp/
+*.log
+*.zip
+*.key
+*profile*/
+.claude/
+.wrangler/

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imperium · Area personale</title><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#153f36"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/mobile.css"><script type="module" src="/main.js"></script></head>
+<body>
+<header><nav><div class="brand"><img src="/icon.svg" width="40" height="40" alt="">Imperium</div>
+<button id="theme" aria-label="Cambia tema">◐</button><button id="logout" hidden>Esci</button></nav></header>
+<main>
+<section class="banner"><small>IMPERIUM &nbsp; / &nbsp; AREA PERSONALE</small><h1>Il tuo spazio</h1><p>Gestisci le attività di Alatin dal telefono.</p></section>
+<p id="notice" role="status"></p>
+<section class="layout" id="auth">
+<div class="card">
+<form id="signin"><h2>Accedi a Imperium</h2>
+<p>Usa un account dedicato a Imperium.</p>
+<label for="mail">Email</label><input id="mail" type="email" autocomplete="email" required>
+<label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" maxlength="128" required>
+<button class="primary" id="enter">Accedi</button>
+<button type="button" class="link" id="switch">Crea un account</button>
+<button type="button" class="link" id="reset">Password dimenticata?</button></form>
+<form id="mfa" hidden><h2>Verifica in due passaggi</h2>
+<div id="enroll" hidden><p>Scansiona il QR nell’app di autenticazione. Sullo stesso telefono usa la chiave manuale e salvala solo nell’autenticatore.</p>
+<img id="qr" alt="QR per l’autenticatore"><details><summary>Mostra chiave manuale</summary><code id="secret"></code></details></div>
+<label for="code">Codice dell’autenticatore</label><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+<button class="primary">Verifica</button></form>
+</div>
+<aside class="card guide"><small>PRIMO ACCESSO</small><h2>Collega il computer</h2>
+<ol><li><b>Proteggi l’account</b><p>Conferma l’email e configura il secondo fattore.</p></li>
+<li><b>Avvia il collegamento</b><p>Apri Avvia-Remoto.cmd nella cartella Imperium sul PC.</p></li>
+<li><b>Conferma l’associazione</b><p>Inserisci qui il codice temporaneo e autorizza la tua email sul computer.</p></li></ol></aside></section>
+<section id="home" hidden>
+<div class="card devices"><div class="row"><label for="device">Computer</label><span id="online">Offline</span></div>
+<div class="row"><select id="device"></select><button id="add">+ Associa PC</button></div>
+<form id="pair" hidden><label for="pin">Codice del PC · valido 5 minuti</label><input id="pin" maxlength="24" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
+<button class="primary">Richiedi associazione</button><p id="pairmsg"></p></form></div>
+<div id="desk" class="layout" hidden>
+<section class="card"><h2>Nuova attività</h2><div id="tabs"></div>
+<form id="config"><h3 id="title"></h3><p id="desc"></p><label id="label" for="value"></label><input id="value" autocomplete="off">
+<button class="primary" id="execute" disabled></button></form><div id="tools"><button data-task="check">Controlla accesso</button><button data-task="test">Test offline</button></div></section>
+<section class="card live"><div class="row"><h2>Registro</h2><span id="status">Pronto</span></div>
+<div id="summary"></div><div id="log" role="log"></div>
+<div id="empty">Nessuna attività in corso</div>
+<div id="selection" hidden><h3 id="prompt"></h3><label><input id="all" type="checkbox"> Seleziona tutte</label><div id="items"></div><div class="row"><button id="skip">Salta</button><button id="send" class="primary">Esegui selezione</button></div></div>
+<div class="row bottom"><span id="time">00:00</span><button id="stop" disabled>■ Interrompi</button></div>
+<details><summary>Ultime attività</summary><div id="history"></div></details>
+</section></div>
+<details class="card"><summary>Account e sicurezza</summary><p id="email"></p>
+<form id="change"><label for="newpass">Nuova password · almeno 12 caratteri</label><input id="newpass" type="password" required autocomplete="new-password" minlength="12" maxlength="128"><button>Aggiorna password</button></form>
+<button id="revoke">Revoca il PC selezionato</button><button id="block">Revoca tutti i PC</button><button id="global">Esci da tutte le sessioni</button></details>
+</section><p id="error" role="alert"></p>
+<footer>Imperium <span>Accesso privato · 2FA</span></footer></main></body></html>
