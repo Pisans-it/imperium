@@ -1,5 +1,7 @@
 # Imperium
 
+[Apri Imperium](https://imperium-pisans.pages.dev/) dal telefono. Verifica sempre il dominio prima di inserire credenziali o codici.
+
 Pannello personale per Android e PC. Ogni utente accede con email, password e codice TOTP. Il servizio Windows si avvia solo a richiesta. È richiesto il runner locale Alatin 3.1, distribuito separatamente.
 
 ## Primo collegamento

@@ -15,9 +15,9 @@ const file=join(folder,'device.dpapi')
 let worker,token,open=false,last=0,stopping=false
 let state={status:'idle'}
 function protect(text,mode){
- const code=mode==='save'?
-   '$v=[Console]::ReadLine() | ConvertTo-SecureString -AsPlainText -Force; ConvertFrom-SecureString -SecureString $v':
-   '$v=[Console]::ReadLine() | ConvertTo-SecureString; [Net.NetworkCredential]::new("",$v).Password'
+ const code='[void][Reflection.Assembly]::LoadWithPartialName("System.Security"); $v=[Console]::ReadLine(); '+(mode==='save'?
+   '[Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($v),$null,"CurrentUser"))':
+   '[Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($v),$null,"CurrentUser"))')
  const result=spawnSync(join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; "+code],{encoding:'utf8',input:text+'\n',windowsHide:true})
  if(result.status||!result.stdout?.trim())throw Error('Archivio credenziali Windows non disponibile')
  return result.stdout.trim()
@@ -31,7 +31,7 @@ async function rpc(op,arg={}){
 async function pair(){
  const code=randomBytes(10).toString('hex').toUpperCase()
  const deadline=Date.now()+300000
- console.log('Apri Imperium sul telefono e inserisci entro 5 minuti questo codice:\n\n   '+code.match(/.{4}/g).join('-')+'\n')
+ console.log('Apri https://imperium-pisans.pages.dev sul telefono e inserisci entro 5 minuti questo codice:\n\n   '+code.match(/.{4}/g).join('-')+'\n')
  while(Date.now()<deadline){
    const request=await rpc('lookup',{code})
    if(!request){await wait(3000);continue}
