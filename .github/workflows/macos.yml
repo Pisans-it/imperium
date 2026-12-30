@@ -2,6 +2,14 @@ name: Collaudo macOS
 on:
   workflow_dispatch:
     inputs:
+      platform:
+        description: Mac di prova
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-26-intel
+          - macos-15
       digest:
         description: SHA-256 archivio macOS 3.1.2
         required: true
@@ -9,7 +17,7 @@ on:
 permissions: {}
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: ${{ inputs.platform }}
     timeout-minutes: 8
     steps:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
