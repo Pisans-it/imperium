@@ -1,0 +1,37 @@
+name: Collaudo macOS
+on:
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: SHA-256 archivio macOS 3.1.2
+        required: true
+        type: string
+permissions: {}
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verifica pacchetto, installazione, Portachiavi e pannello
+        env:
+          EXPECTED: ${{ inputs.digest }}
+        run: |
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/imperium.zip" https://github.com/Pisans-it/imperium/releases/download/v3.1.2-macos/Alatin-macOS-Imperium-Mobile.zip
+          echo "$EXPECTED  $RUNNER_TEMP/imperium.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/imperium.zip" "$RUNNER_TEMP/Installazione Mac"
+          cd "$RUNNER_TEMP/Installazione Mac/Alatin-macOS"
+          for f in *.command imperium/*.command imperium.sh; do test -x "$f"; /bin/bash -n "$f"; done
+          ./00-Verifica.command
+          ./01-Installa.command
+          kc="$RUNNER_TEMP/test.keychain-db"
+          security create-keychain -p ephemeral "$kc"
+          security default-keychain -d user -s "$kc"
+          security list-keychains -d user -s "$kc"
+          security unlock-keychain -p ephemeral "$kc"
+          node --test imperium/tests/system.test.mjs pannello/patcher.test.mjs
+          node pannello/avvio.mjs
+          curl -fsS http://127.0.0.1:38731/ | grep -q alatin-panel-31

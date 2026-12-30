@@ -1,3 +1,4 @@
+import {paths,keychain} from './system.mjs'
 import {patcher} from '../../pannello/patcher.mjs'
 import {activityURL} from '../../pannello/assist.mjs'
 import {randomBytes,randomUUID} from 'node:crypto'
@@ -14,10 +15,11 @@ let inbox,nextAccess=0
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const boot=randomUUID()
-const folder=join(process.env.LOCALAPPDATA,'Imperium')
+const folder=paths.app
+const mac=process.platform==='darwin'
 const slot=process.argv[2]??'1'
 if(!/^[123]$/.test(slot))throw Error('Profilo non valido')
-const file=join(folder,slot==='1'?'device.dpapi':'device-'+slot+'.dpapi')
+const file=join(folder,mac?'device-'+slot+'.keychain':slot==='1'?'device.dpapi':'device-'+slot+'.dpapi')
 let worker,token,open=false,last=0,stopping=false
 let state={status:'idle'},aiError='',revision=randomUUID()
 const ai=patcher(slot,()=>{},msg=>{if(worker?.connected)worker.send(msg)})
@@ -36,6 +38,7 @@ function patchCommand(cmd){
  ai.action(d,!!worker).catch(e=>{aiError=e.message.startsWith('Limite')?e.message:'Richiesta non disponibile. Controlla il profilo e il gateway sul PC.'})
 }
 function protect(text,mode){
+ if(mac)return keychain(mode,text)
  const code='[void][Reflection.Assembly]::LoadWithPartialName("System.Security"); $v=[Console]::ReadLine(); '+(mode==='save'?
    '[Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($v),$null,"CurrentUser"))':
    '[Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($v),$null,"CurrentUser"))')
@@ -68,7 +71,7 @@ async function pair(){
    const encrypted=protect(token,'save')
    if(!await rpc('approve',{...request,code,name:'Profilo '+slot+' · PC '+boot.slice(0,5)}))throw Error('Richiesta scaduta')
    mkdirSync(folder,{recursive:true})
-   writeFileSync(file,encrypted,{flag:'wx'})
+   writeFileSync(file,encrypted,{flag:'wx',mode:0o600})
    return
  }
  throw Error('Codice scaduto. Riavvia il programma.')
@@ -146,7 +149,7 @@ async function main(){
  if(slot!=='1'&&!readFileSync(join(root,'alatin-local.mjs'),'utf8').includes('process.env.ALATIN_SLOT'))throw Error('Aggiorna il runner alla versione con tre profili.')
  if(!existsSync(file))await pair()
  else token=protect(readFileSync(file,'utf8'),'load')
- if(!await rpc('open')){unlinkSync(file);throw Error('Dispositivo revocato. Riavvia per associarlo di nuovo.')}
+ if(!await rpc('open')){if(mac)keychain('remove',readFileSync(file,'utf8'));unlinkSync(file);throw Error('Dispositivo revocato. Riavvia per associarlo di nuovo.')}
  open=true
  console.log('Imperium attivo. Lascia aperta la finestra. Ctrl+C per disconnettere.')
  process.on('SIGINT',()=>{stopping=true;stop()})
