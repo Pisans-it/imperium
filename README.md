@@ -1,5 +1,7 @@
 # Imperium
 
+[Scarica la versione Windows consigliata](https://github.com/Pisans-it/imperium/releases/latest/download/Alatin-Windows-Imperium-Mobile.zip) · [Tutte le versioni](https://github.com/Pisans-it/imperium/releases)
+
 [Apri Imperium](https://imperium-pisans.pages.dev/) dal telefono. Verifica sempre il dominio prima di inserire credenziali o codici.
 
 Pannello personale per Android, iPhone, iPad e PC. Ogni utente accede con email, password e codice TOTP. Il servizio Windows si avvia solo a richiesta. È richiesto il runner locale Alatin 3.1, distribuito separatamente.
@@ -48,6 +50,6 @@ Ogni PC accetta un comando alla volta. Un comando non ritirato scade in 20 secon
 
 ## AI Patcher da telefono
 
-Aggiorna insieme il pannello Windows e il programma remoto. Ogni agente legge dal PC selezionato i modelli disponibili tramite FreeLLMAPI Desktop, gli stessi limiti e la cache del profilo. La web app non richiede chiavi API. Con il patcher abilitato, l’anteprima filtrata dell’esercizio, la proposta, lo stato e la cronologia sintetica passano da Supabase. Non inserire dati personali nelle risposte. Solo il pulsante di richiesta o il test avviano Claude Code. Una correzione salvata può essere riutilizzata automaticamente.
+Aggiorna insieme il pannello Windows e il programma remoto. Ogni agente legge dal PC selezionato i modelli disponibili tramite FreeLLMAPI Desktop, gli stessi limiti e la cache del profilo. La web app non richiede chiavi API. Con il patcher abilitato, l’anteprima filtrata dell’esercizio, la proposta, lo stato e la cronologia sintetica passano da Supabase. Non inserire dati personali nelle risposte. Solo la richiesta esplicita o il test avviano una chiamata AI. Cloudflare, Gonka e Cohere usano direttamente FreeLLMAPI. Gli altri fornitori passano da Claude Code. Una correzione salvata può essere riutilizzata automaticamente.
 
 Sul PC conferma i piani gratuiti solo se il tuo account non può generare addebiti. Le varianti OpenRouter con suffisso :free sono riconosciute automaticamente. Il catalogo è un filtro preventivo e non misura la quota residua di ogni servizio. In caso di 503 è previsto al massimo un secondo invio, preferendo un altro fornitore. Ogni invio conta nel limite giornaliero. Si può sempre compilare la proposta a mano.
