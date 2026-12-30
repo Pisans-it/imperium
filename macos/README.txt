@@ -34,3 +34,34 @@ Non avviare due attività contemporanee sullo stesso profilo. Con il remoto
 attivo anteprime e risposte transitano su Supabase. Non inserire dati personali.
 
 Codice e aggiornamenti https://github.com/Pisans-it/imperium/releases
+
+## Archivio condiviso · Imperium 3.2
+
+In Soluzioni e AI Patcher attiva il profilo. Seleziona Cruciverba o Versioni,
+incolla il link diretto di Alatin e usa Apri attività. Per Enea usa il link
+diretto in questo pannello se vuoi creare un archivio esportabile.
+
+- Apprendimento. Compila le risposte nella scheda della proposta. Puoi prima
+  incollare un elenco o caricare un TXT UTF-8 da Soluzioni e file, una risposta
+  per riga nell'ordine dei campi da compilare. Verifica gli abbinamenti.
+- Offline. Usa le soluzioni locali, incluse quelle importate. Si ferma in
+  assenza di una corrispondenza completa. Alatin richiede comunque Internet.
+- IA su richiesta. Riutilizza le risposte confermate. Sulle proposte mancanti
+  puoi rispondere a mano o premere Chiedi all'AI. Rimangono i limiti impostati.
+
+Le tre modalità valgono per il profilo selezionato. Nessuna chiamata a modelli
+in Offline o Apprendimento. Il catalogo locale può essere aggiornato senza
+generare risposte. Il runner compila solo i formati riconosciuti, fino a
+40 definizioni, 12 campi per modulo e 30 passaggi per versione, inclusi Continua.
+Una conferma esplicita sul sito salva ogni parola o modulo corretto. La sola
+fine dell'attività, senza un esito interpretabile, non conferma le risposte.
+
+Soluzioni e file > Esporta JSON salva una singola attività indicata dal link.
+Importa JSON legge anche il link dal file. Usa solo file fidati. Le importazioni
+restano da verificare e non sovrascrivono voci già confermate. In Offline
+possono essere inviate direttamente. Negli altri modi controllale prima.
+Il database soluzioni.sqlite è nel percorso dati Imperium/patcher dell'utente
+di sistema ed è condiviso dai tre profili, anche da remoto. La vecchia cache
+è separata. Il ripristino della cache non modifica l'archivio.
+I trasferimenti da telefono passano da Supabase. Non inserire dati personali.
+Usa la stessa versione su tutti i computer e riavvia l'agente dopo l'aggiornamento.

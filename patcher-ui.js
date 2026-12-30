@@ -1,12 +1,110 @@
 export function installPatcher($,post,remote=false){
  if(!remote)$('aiConfirm').onclick=()=>{if(confirm('Confermi che tutte le chiavi attive dei fornitori selezionati usano piani gratuiti senza addebiti automatici? Vale per i tre profili su questo PC.'))aiAction('plans',{names:[...$('aiPlans').querySelectorAll('input:checked')].map(i=>i.value)})}
 let state={},slot='',reviewKey='',device=''
-const settings=['aiEnabled','aiModel','aiLimit','aiDaily']
+let transferring=false,draft=[],draftKey='',draftRows=[],download,grid=true
+function tab(isGrid){
+ grid=isGrid
+ $('gridTab').setAttribute('aria-pressed',String(grid))
+ $('textTab').setAttribute('aria-pressed',String(!grid))
+ $('aiURL').placeholder='https://app.alatin.it/'+(grid?'verba-conserta/…':'versioni/…')
+ document.querySelector('label[for=aiURL]').textContent=grid?'Link del cruciverba':'Link della versione'
+}
+$('gridTab').onclick=()=>tab(true)
+$('textTab').onclick=()=>tab(false)
+$('aiURL').oninput=()=>tab($('aiURL').value.includes('/verba-conserta/'))
+function clearFile(){
+ if(download)URL.revokeObjectURL(download)
+ download=null;$('downloadJSON').hidden=true
+ $('archiveStatus').textContent=''
+}
+function show(message){$('archiveStatus').textContent=message}
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+async function move(op,raw='',url=$('aiURL').value.trim()){
+ if(transferring||!state.ai?.mode)return
+ const target=device,id=crypto.randomUUID()
+ let offset=0,result=''
+ clearFile()
+ transferring=true
+ try{
+  if(!url)throw Error('Inserisci prima il link.')
+  if(!/^https:\/\/app\.alatin\.it\/(verba-conserta|version[ei]|versiones|traduzion[ei])\/[a-z0-9_/-]+$/i.test(url))throw Error('Link Alatin non valido.')
+  if(remote&&!confirm('Trasferire le soluzioni di questa attività tramite Supabase? Non includere dati personali.'))return
+  for(;;){
+   if(device!==target||!state.ai)throw Error('Profilo cambiato.')
+   let chunk=raw.slice(offset,offset+4800)
+   if(/[\uD800-\uDBFF]$/.test(chunk))chunk=chunk.slice(0,-1)
+   const req={op,url,id,offset,chunk,last:offset+chunk.length===raw.length}
+   const previous=state.ai.revision
+   show('Trasferimento in corso… '+offset+' caratteri')
+   if(!await aiAction('settings',{transfer:req}))throw Error($('error').textContent||'Operazione non disponibile.')
+   const start=Date.now()
+   for(;;){
+    if(device!==target||!state.ai)throw Error('Profilo cambiato.')
+    const r=state.ai.transfer
+    if(r?.id===id&&r.offset===offset&&(!remote||!$('aiFields').disabled)){
+     offset=r.next
+     if(op==='upload'){
+      if(r.count){show('Importazione completata · '+r.count+' voci lette.');return}
+     }else{
+      result+=r.chunk
+      if(r.last){
+       const a=$('downloadJSON')
+       download=URL.createObjectURL(new Blob([result],{type:'application/json'}))
+       a.href=download;a.download='Imperium-'+new URL(url).pathname.split('/').filter(Boolean).join('-')+'.json'
+       a.hidden=false;show('Esportazione pronta.');a.click();return
+      }
+     }
+     break
+    }
+    if(remote&&previous!==state.ai.revision&&(r?.id!==id||r.offset!==offset))throw Error(state.ai.info)
+    if(Date.now()-start>30000)throw Error('Trasferimento scaduto. Riprova.')
+    await delay(120)
+   }
+  }
+ }catch(e){if(device===target)show(e.message)}
+ finally{transferring=false}
+}
+$('exportJSON').onclick=()=>move('download')
+for(const [button,input] of [['importJSON','archiveFile'],['importTXT','textFile']]){
+ $(button).onclick=()=>$(input).click()
+ $(input).onchange=async()=>{
+  const file=$(input).files[0],target=device
+  $(input).value=''
+  if(!file)return
+  try{
+   if(file.size>(input==='textFile'?85000:2000000))throw Error('File troppo grande.')
+   const raw=(await file.text()).replace(/^\uFEFF/,'')
+   if(target!==device)return
+   if(input==='textFile'){$('draftAnswers').value=raw;show('TXT pronto per la revisione.');return}
+   const data=JSON.parse(raw)
+   if(data?.format!=='imperium-1'||typeof data.url!=='string'||!Array.isArray(data.solutions))throw Error('File non valido.')
+   if(!confirm('Importare '+data.solutions.length+' voci per '+data.url.slice(0,600)+'? In Offline saranno inviate anche se non verificate.'))return
+   $('aiURL').value=data.url;tab(data.url.includes('/verba-conserta/'))
+   await move('upload',raw,data.url)
+  }catch{show('Controlla formato e dimensioni del file.')}
+ }
+}
+function library(ai,busy){
+ $('library').hidden=!ai.mode
+ $('archiveBox').hidden=!ai.mode||busy
+ if(!ai.mode)return
+ $('archiveMode').value=ai.mode
+ $('archiveMode').disabled=busy
+ $('manualBox').hidden=ai.mode==='offline'
+ $('modeHint').textContent=({offline:'Nessuna IA. Se manca una risposta il runner si ferma. Serve Internet per Alatin.',learn:'Compila le risposte nel pannello. Nessuna chiamata IA.',ai:'Prima cerca in archivio. Il modello si attiva solo quando lo chiedi.'})[ai.mode]
+ $('aiTest').hidden=ai.mode!=='ai'
+ $('aiAsk').hidden=ai.mode!=='ai'
+ $('aiSave').hidden=!!ai.pending?.linked
+ $('aiOnce').textContent=ai.pending?.linked?'Invia e salva se corretta':'Usa una volta'
+ if(!$('aiURL').value)tab(grid)
+}
+const settings=['archiveMode','aiEnabled','aiModel','aiLimit','aiDaily']
 async function aiAction(op,extra={}){
  const ok=await post({op:'ai',revision:state.ai?.revision,action:{op,id:state.ai?.pending?.id,...extra}})
  if(!ok){$('aiInfo').textContent=$('error').textContent}
+ return ok
 }
-for(const id of settings)$(id).onchange=()=>aiAction('settings',{enabled:$('aiEnabled').checked,model:$('aiModel').value,limit:+$('aiLimit').value,daily:+$('aiDaily').value})
+for(const id of settings)$(id).onchange=()=>aiAction('settings',{mode:state.ai?.mode?$('archiveMode').value:undefined,enabled:$('aiEnabled').checked,model:$('aiModel').value,limit:+$('aiLimit').value,daily:+$('aiDaily').value})
 $('aiCheck').onclick=()=>aiAction('inspect')
 $('aiTest').onclick=()=>aiAction('demo')
 $('aiUndo').onclick=()=>{if(confirm('Ripristinare la cache precedente di questo profilo?'))aiAction('restore')}
@@ -18,16 +116,22 @@ for(const [id,op] of [['aiOnce','apply'],['aiSave','save']])$(id).onclick=()=>{
 }
 $('aiLink').onsubmit=e=>{
  e.preventDefault()
- if(confirm('Aprire l’attività Alatin? Le patch già approvate possono inviare risposte.'))post({op:'run',task:'link',value:$('aiURL').value.trim()})
+ if(state.ai?.mode){
+  if(grid!==$('aiURL').value.includes('/verba-conserta/')){show('Controlla il tipo di link.');return}
+  draft=state.ai.mode==='offline'?[]:$('draftAnswers').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+  draftKey=''
+ }
+ if(confirm('Aprire su Alatin e inviare le soluzioni disponibili? In modalità Offline sono incluse le importazioni non verificate.'))post({op:'run',task:'link',value:$('aiURL').value.trim()})
 }
 function renderAI(next=state,profile=slot,online=true,id=profile){
  state=next
- if(id!==device){device=id;reviewKey='';$('aiURL').value='';slot=profile}
+ if(id!==device||!next.ai){clearFile();draft=[];$('draftAnswers').value='';device=id;reviewKey='';$('aiURL').value='';slot=profile}
  $('patcher').hidden=!state.ai
  $('aiFields').disabled=!online
  const ai=state.ai
  if(!ai){reviewKey='';$('aiAnswers').replaceChildren();$('aiText').textContent='';return}
  const p=ai.pending,busy=ai.working||['running','select','stopping'].includes(state.status)
+ library(ai,busy)
  const select=$('aiModel')
  if(select.dataset.list!==ai.models.join('|')){
   select.dataset.list=ai.models.join('|')
@@ -63,19 +167,22 @@ function renderAI(next=state,profile=slot,online=true,id=profile){
  if(!p){reviewKey='';$('aiAnswers').replaceChildren();$('aiText').textContent='';return}
  $('aiAsk').disabled=!ai.models.length||ai.working||!!p.attempted||ai.used>=ai.daily
  for(const id of ['aiOnce','aiSave','aiSkip'])$(id).disabled=ai.working
- const key=profile+'|'+p.id+'|'+Boolean(p.answers)
+ const key=profile+'|'+p.id+'|'+JSON.stringify(p.answers)
  if(key===reviewKey)return
  reviewKey=key
  $('patcher').open=true
  $('aiTitle').textContent='Proposta · '+p.spec.kind+' · '+(remote?slot:'Profilo '+slot)
  $('aiText').textContent=p.spec.text||'Controlla definizioni e numero di lettere.'
+ if(p.linked&&p.id!==draftKey){
+  draftKey=p.id;draftRows=draft.splice(0,p.spec.items.length)
+ }
  $('aiAnswers').replaceChildren(...p.spec.items.map((item,i)=>{
   const label=document.createElement('label')
   label.textContent=(item.text||'Risposta '+(i+1))+(item.max?' · '+item.max+(p.spec.kind==='griglia'?' lettere':' caratteri max'):'')
   const field=document.createElement(item.options?'select':'textarea')
   if(item.options){field.add(new Option('Seleziona',''));for(const o of item.options)field.add(new Option(o,o))}
   else{field.rows=p.spec.kind==='griglia'?1:4;field.maxLength=item.max}
-  field.value=p.answers?.[i]||''
+  field.value=p.answers?.[i]||(p.linked?draftRows[i]:'')||''
   label.append(field);return label
  }))
  $('aiReview').scrollIntoView({block:'nearest'})

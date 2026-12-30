@@ -35,7 +35,7 @@ function patchCommand(cmd){
  revision=randomUUID()
  aiError=''
  // Keep heartbeats, stop commands and session revocation responsive during inference.
- ai.action(d,!!worker).catch(e=>{aiError=e.message.startsWith('Limite')?e.message:'Richiesta non disponibile. Controlla il profilo e il gateway sul PC.'})
+ ai.action(d,!!worker).catch(e=>{aiError=d.transfer?'Trasferimento non riuscito. Controlla link e formato del file.':e.message.startsWith('Limite')?e.message:'Richiesta non disponibile. Controlla il profilo e il gateway sul PC.'})
 }
 function protect(text,mode){
  if(mac)return keychain(mode,text)
@@ -131,6 +131,7 @@ async function execute(cmd){
    }
    return
   }
+  if(msg.archiveResult&&state.status==='running'){ai.outcome(msg.archiveResult);return}
   if(msg.spec&&state.status==='running'){aiError='';ai.onRequest(msg);return}
   if(state.status!=='running'||!Array.isArray(msg.options))return
   if(msg.options.length>120){console.error('Restringi la ricerca.');stop();return}

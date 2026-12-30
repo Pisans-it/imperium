@@ -48,7 +48,7 @@
 <form id="pair" hidden><label for="pin">Codice del PC · valido 5 minuti</label><input id="pin" maxlength="24" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
 <button class="primary">Richiedi associazione</button><p id="pairmsg"></p></form></div>
 <details class="card patcher" id="patcher" hidden>
-<summary>Imperium AI Patcher <span id="aiBadge">Locale</span></summary>
+<summary>Soluzioni e AI Patcher <span id="aiBadge">Locale</span></summary>
 <fieldset id="aiFields"><div id="aiCount"></div>
 <p>Se attivo, anteprima e risposte transitano tramite Supabase. I piani gratuiti si autorizzano dal PC. Prima si usano le regole locali. Puoi correggere a mano o inviare l’anteprima tramite FreeLLMAPI a un modello anche esterno. Verifica che il testo non contenga dati personali.</p>
 <div class="aiRow">
@@ -60,10 +60,26 @@
 <div class="aiRow"><button id="aiCheck">Controlla collegamento</button><button id="aiTest">Prova AI · max 2 chiamate</button><button id="aiUndo">Ripristina cache</button></div>
 <p>Un solo tentativo aggiuntivo dopo un 503, preferendo un altro fornitore. Ogni tentativo conta. Pausa di 3 minuti sui tre profili. La disponibilità dipende dalle quote del PC.</p>
 <div id="aiInfo" role="status"></div>
+<section id="library" hidden>
+<label>Modalità del profilo<select id="archiveMode"><option value="offline">Offline · solo archivio</option><option value="learn">Apprendimento · manuale</option><option value="ai">IA su richiesta</option></select></label>
+<p id="modeHint"></p>
+<div class="aiRow"><button type="button" id="gridTab" aria-pressed="true">Cruciverba</button><button type="button" id="textTab" aria-pressed="false">Versioni</button></div>
+</section>
 <form id="aiLink" hidden><label for="aiURL">Nuovo cruciverba o versione</label><div class="aiRow"><input type="url" required id="aiURL" placeholder="https://app.alatin.it/verba-conserta/…"><button class="primary">Apri attività</button></div></form>
+<div id="archiveBox" hidden>
+<details><summary>Soluzioni e file</summary>
+<p>Archivio condiviso tra i tre profili del computer. Usa il link sopra per esportare o importa un JSON Imperium con il suo link. Le soluzioni importate non sostituiscono quelle già verificate.</p>
+<div class="aiRow"><button type="button" id="importJSON">Importa JSON</button><button type="button" id="exportJSON">Esporta JSON</button></div>
+<input hidden id="archiveFile" type="file" accept=".json,application/json">
+<div id="manualBox"><label>Risposte in ordine, una per riga<textarea rows="4" id="draftAnswers" maxlength="85000" placeholder="Incolla qui le soluzioni o carica un TXT"></textarea></label>
+<button type="button" id="importTXT">Carica TXT</button><input hidden id="textFile" type="file" accept=".txt,text/plain">
+<p>Controlla le proposte prima di inviarle. Le risposte confermate vengono salvate automaticamente.</p></div>
+</details>
+<div role="status" id="archiveStatus"></div><a id="downloadJSON" hidden>Scarica il file pronto</a>
+</div>
 <section id="aiReview" hidden><h3 id="aiTitle"></h3><p id="aiText"></p><div id="aiAnswers"></div>
 <p>Controlla le risposte prima dell’invio. Le patch salvate saranno riutilizzate per lo stesso esercizio su questo profilo.</p>
-<div class="aiRow"><button id="aiAsk">Chiedi a Claude</button><button id="aiOnce">Usa una volta</button><button id="aiSave" class="primary">Approva e salva</button><button id="aiSkip">Scarta</button></div></section>
+<div class="aiRow"><button id="aiAsk">Chiedi all’AI</button><button id="aiOnce">Usa una volta</button><button id="aiSave" class="primary">Approva e salva</button><button id="aiSkip">Scarta</button></div></section>
 <details><summary id="aiHistoryTitle">Cronologia</summary><ol id="aiHistory"></ol></details>
 </fieldset></details>
 <div id="desk" class="layout" hidden>

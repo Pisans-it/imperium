@@ -11,7 +11,7 @@ on:
           - macos-26-intel
           - macos-15
       digest:
-        description: SHA-256 archivio macOS 3.1.2
+        description: SHA-256 archivio macOS 3.2.0
         required: true
         type: string
 permissions: {}
@@ -28,7 +28,7 @@ jobs:
           EXPECTED: ${{ inputs.digest }}
         run: |
           [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/imperium.zip" https://github.com/Pisans-it/imperium/releases/download/v3.1.2-macos/Alatin-macOS-Imperium-Mobile.zip
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/imperium.zip" https://github.com/Pisans-it/imperium/releases/download/v3.2.0-macos/Alatin-macOS-Imperium-Mobile.zip
           echo "$EXPECTED  $RUNNER_TEMP/imperium.zip" | shasum -a 256 -c -
           ditto -x -k "$RUNNER_TEMP/imperium.zip" "$RUNNER_TEMP/Installazione Mac"
           cd "$RUNNER_TEMP/Installazione Mac/Alatin-macOS"
@@ -40,6 +40,6 @@ jobs:
           security default-keychain -d user -s "$kc"
           security list-keychains -d user -s "$kc"
           security unlock-keychain -p ephemeral "$kc"
-          node --test imperium/tests/system.test.mjs pannello/patcher.test.mjs
+          node --test imperium/tests/system.test.mjs pannello/patcher.test.mjs pannello/archive.test.mjs
           node pannello/avvio.mjs
           curl -fsS http://127.0.0.1:38731/ | grep -q alatin-panel-31

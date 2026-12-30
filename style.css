@@ -66,3 +66,13 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;flex-shri
 @media(max-width:760px){#patcher .aiRow>label,#aiURL{width:100%}#patcher .aiRow>button{flex:auto}#patcher select,#patcher textarea{font-size:16px}}
 
 #patcher textarea,#patcher select{background:transparent;color:inherit}#patcher option{color:#163e36;background:white}
+
+#library,#archiveBox{padding:14px 0;border-top:1px solid #87999c45;margin-top:12px}
+#library[hidden],#archiveBox[hidden],#archiveBox [hidden],#patcher button[hidden]{display:none!important}
+#library button[aria-pressed=true]{background:#166358;color:white;border-color:#166358}
+#library label,#archiveBox label{display:grid;gap:6px}
+#library select,#draftAnswers{width:100%;max-width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #87999c90;border-radius:8px}
+#archiveBox summary{cursor:pointer;font-weight:600}
+#archiveBox .aiRow,#manualBox{margin:12px 0}
+#archiveStatus,#downloadJSON{display:block;overflow-wrap:anywhere;margin-top:8px;font-size:.95rem}
+#patcher fieldset{min-width:0}#aiLink input{min-width:0}
