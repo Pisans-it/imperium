@@ -47,6 +47,25 @@
 </form>
 <form id="pair" hidden><label for="pin">Codice del PC · valido 5 minuti</label><input id="pin" maxlength="24" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" required>
 <button class="primary">Richiedi associazione</button><p id="pairmsg"></p></form></div>
+<details class="card patcher" id="patcher" hidden>
+<summary>Imperium AI Patcher <span id="aiBadge">Locale</span></summary>
+<fieldset id="aiFields"><div id="aiCount"></div>
+<p>Se attivo, anteprima e risposte transitano tramite Supabase. I piani gratuiti si autorizzano dal PC. Prima si usano le regole locali. Puoi correggere a mano o inviare l’anteprima tramite FreeLLMAPI a un modello anche esterno. Verifica che il testo non contenga dati personali.</p>
+<div class="aiRow">
+<label><input id="aiEnabled" type="checkbox"> Attiva per questo profilo</label>
+<label>Modello<select id="aiModel"></select></label>
+<label>Richieste per attività<select id="aiLimit"><option>1</option><option>2</option><option>3</option></select></label>
+<label>Chiamate al giorno<select id="aiDaily"><option>1</option><option>3</option><option>5</option><option>10</option></select></label>
+</div>
+<div class="aiRow"><button id="aiCheck">Controlla collegamento</button><button id="aiTest">Prova AI · max 2 chiamate</button><button id="aiUndo">Ripristina cache</button></div>
+<p>Un solo tentativo aggiuntivo dopo un 503, preferendo un altro fornitore. Ogni tentativo conta. Pausa di 3 minuti sui tre profili. La disponibilità dipende dalle quote del PC.</p>
+<div id="aiInfo" role="status"></div>
+<form id="aiLink" hidden><label for="aiURL">Nuovo cruciverba o versione</label><div class="aiRow"><input type="url" required id="aiURL" placeholder="https://app.alatin.it/verba-conserta/…"><button class="primary">Apri attività</button></div></form>
+<section id="aiReview" hidden><h3 id="aiTitle"></h3><p id="aiText"></p><div id="aiAnswers"></div>
+<p>Controlla le risposte prima dell’invio. Le patch salvate saranno riutilizzate per lo stesso esercizio su questo profilo.</p>
+<div class="aiRow"><button id="aiAsk">Chiedi a Claude</button><button id="aiOnce">Usa una volta</button><button id="aiSave" class="primary">Approva e salva</button><button id="aiSkip">Scarta</button></div></section>
+<details><summary id="aiHistoryTitle">Cronologia</summary><ol id="aiHistory"></ol></details>
+</fieldset></details>
 <div id="desk" class="layout" hidden>
 <section class="card"><h2>Nuova attività</h2><div id="tabs"></div>
 <form id="config"><h3 id="title"></h3><p id="desc"></p><label id="label" for="value"></label><input id="value" autocomplete="off">

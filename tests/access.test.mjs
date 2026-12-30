@@ -20,6 +20,7 @@ test('Isolamento, MFA, pairing, scadenze, revoca e consegna singola',async t=>{
  for(const u of users)await db.exec(`insert into auth.users values ('${u}','test@example.invalid',now(),null);
  insert into auth.sessions values ('${u}','${u}','${u}','aal2',null);
  insert into auth.mfa_factors values ('${u}','${u}','verified','totp')`)
+ await db.exec(readFileSync('supabase/migrations/20261230151000_ai_patcher.sql','utf8'))
  async function role(user,aal='aal2'){
   await db.exec('reset role')
   await db.query("select set_config('fake.jwt',$1,false)",[JSON.stringify({sub:user,session_id:user,aal})])
@@ -76,6 +77,13 @@ test('Isolamento, MFA, pairing, scadenze, revoca e consegna singola',async t=>{
  await phone('send',{id,seq:seq+3,command:access})
  await role(null);assert.deepEqual((await take()).command,access)
  assert.deepEqual(await take(),{})
+ await pc('sync',{snapshot:{status:'running',ai:{revision:'v1',pending:{id:'pending1'}}}})
+ await role(users[0])
+ const patch={op:'ai',revision:'v1',action:{op:'ask',id:'pending1'}}
+ for(const bad of [{...patch,revision:'old'},{...patch,action:{op:'plans'}},{...patch,action:{op:'apply',id:'old'}}])
+  await assert.rejects(phone('send',{id,seq:seq+4,command:bad}),/Proposta/)
+ await phone('send',{id,seq:seq+4,command:patch})
+ await role(null);assert.deepEqual((await take()).command,patch)
  await role(users[0]);await phone('revoke',{id})
  await role(null);assert.equal(await take(),null)
 })

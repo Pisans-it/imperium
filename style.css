@@ -48,3 +48,21 @@ input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;flex-shri
 #error{margin-top:10px}footer{font-size:13px;color:var(--muted);margin:17px 3px 30px}
 @media(max-width:980px){.banner{background-size:49% auto;padding:24px}.banner p{max-width:48%}.card{padding:19px}.layout{gap:14px}}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.live{min-height:350px}.banner{padding:21px;margin:15px 0}.banner p,#online,.brand span{display:none}.banner h1{max-width:50%;font-size:34px}.brand{font-size:18px}nav{gap:6px;height:65px}#login{padding:9px;font-size:13px}#tabs button{font-size:12px}#tools{gap:3px}footer{font-size:11px}}
+
+#patcher{margin:16px 0;overflow-wrap:anywhere;min-width:0}
+#aiFields{border:0;min-width:0;margin:0;padding:0}
+#aiCount,#aiInfo{margin:12px 0;color:var(--muted);font-size:.92rem}
+#patcher .aiRow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+#patcher .aiRow>*{min-width:0;max-width:100%}
+#patcher label{display:block}
+#patcher select,#patcher textarea{display:block;color:inherit;background:var(--card,white);border:1px solid var(--line);border-radius:10px;font:inherit;width:100%;max-width:100%;padding:10px}
+#patcher textarea{resize:vertical;margin:5px 0 12px}
+#patcher input[type=checkbox]{width:17px;height:17px;margin-right:6px;vertical-align:middle}
+#patcher summary{cursor:pointer;font-weight:600}
+#aiBadge{font-size:.87rem;color:var(--accent);margin-left:8px}
+#aiHistory{font-size:.87rem;padding-left:20px}
+#aiText{white-space:pre-line}
+#aiReview{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:760px){#patcher .aiRow>label,#aiURL{width:100%}#patcher .aiRow>button{flex:auto}#patcher select,#patcher textarea{font-size:16px}}
+
+#patcher textarea,#patcher select{background:transparent;color:inherit}#patcher option{color:#163e36;background:white}

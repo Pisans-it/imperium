@@ -1,3 +1,4 @@
+import {installPatcher} from './patcher-ui.js'
 import {createClient} from '@supabase/supabase-js'
 import {url,key} from './config.mjs'
 import {seal} from './pc/access.mjs'
@@ -22,7 +23,7 @@ const tasks={
  enea:['Enea','Cruciverba di Enea','Apri Verba Conserta e completa le definizioni rimaste nel cruciverba di Enea.','','Avvia Enea','M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18M4 5h4M4 7h4M16 17h4M16 19h4'],
  batch:['Gruppo rapido','Sequenza predefinita','Esegui le unità 61, 165, 62 e 77, seguite dal cruciverba di Enea.','','Avvia gruppo','M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5']
 }
-const names={access:'Accesso ad Alatin',check:'Controllo accesso',test:'Test offline'}
+const names={link:'Attività da link',access:'Accesso ad Alatin',check:'Controllo accesso',test:'Test offline'}
 const labels={idle:'Pronto',running:'In corso',select:'Scegli attività',done:'Terminato',error:'Da controllare',stopping:'Arresto…',stopped:'Interrotto'}
 let mode, state={}, connected=false, question, timer, frozen=false
 const inputs={}
@@ -48,7 +49,8 @@ function setMode(id){
  $('execute').innerHTML=action+icon('M4 12h16m-6-6 6 6-6 6')
 }
 function controls(){
- const busy=['running','select','stopping'].includes(state.status)
+ $('aiFields').disabled=!connected||frozen
+ const busy=state.ai?.working||['running','select','stopping'].includes(state.status)
  for(const b of document.querySelectorAll('[data-task],#quit,#execute'))b.disabled=busy||!connected||frozen
  $('stop').disabled=!busy||state.status==='stopping'||!connected||frozen
  $('send').disabled=!connected||frozen||!$('items').querySelector(':checked')
@@ -250,6 +252,7 @@ $('alatin-access').onsubmit=safe(async()=>{
  await sendCommand({op:'run',task:'access',value})
  notice('Richiesta inviata. Controlla l’esito nel registro del profilo.')
 })
+const renderAI=installPatcher($,post,true)
 function update(){
  $('desk').hidden=!current
  $('revoke').disabled=!current
@@ -257,7 +260,8 @@ function update(){
  $('online').className=current?.online?'ok':''
  $('online').textContent=!current?'Nessun PC':!current.online?'Offline':current.busy||waiting?'Invio…':'Online'
  state={status:'idle',log:[],options:[],...current?.snapshot}
- const canAccess=connected&&!!state.accessKey&&!['running','select','stopping'].includes(state.status)
+ renderAI(current?.online?state:{},current?.name||'',connected&&!frozen,current?.id)
+ const canAccess=!state.ai?.working&&connected&&!!state.accessKey&&!['running','select','stopping'].includes(state.status)
  if(target&&(!canAccess||current.id!==target.id||current.seq!==target.seq||target.pub!==state.accessKey))closeAccess()
  $('open-access').hidden=!current
  $('open-access').disabled=!canAccess

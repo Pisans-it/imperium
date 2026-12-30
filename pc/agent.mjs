@@ -1,3 +1,5 @@
+import {patcher} from '../../pannello/patcher.mjs'
+import {activityURL} from '../../pannello/assist.mjs'
 import {randomBytes,randomUUID} from 'node:crypto'
 import {fork,spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
@@ -17,7 +19,22 @@ const slot=process.argv[2]??'1'
 if(!/^[123]$/.test(slot))throw Error('Profilo non valido')
 const file=join(folder,slot==='1'?'device.dpapi':'device-'+slot+'.dpapi')
 let worker,token,open=false,last=0,stopping=false
-let state={status:'idle'}
+let state={status:'idle'},aiError='',revision=randomUUID()
+const ai=patcher(slot,()=>{},msg=>{if(worker?.connected)worker.send(msg)})
+function preview(){
+ const {tiers,approved,...view}=ai.view()
+ if(aiError)view.info=aiError
+ if(view.pending){const {key,...pending}=view.pending;view.pending=pending}
+ return {...view,revision}
+}
+function patchCommand(cmd){
+ const d=cmd.action
+ if(!d||cmd.revision!==revision||!['inspect','settings','restore','demo','ask','skip','apply','save'].includes(d.op))throw Error('Richiesta AI non valida')
+ revision=randomUUID()
+ aiError=''
+ // Keep heartbeats, stop commands and session revocation responsive during inference.
+ ai.action(d,!!worker).catch(e=>{aiError=e.message.startsWith('Limite')?e.message:'Richiesta non disponibile. Controlla il profilo e il gateway sul PC.'})
+}
 function protect(text,mode){
  const code='[void][Reflection.Assembly]::LoadWithPartialName("System.Security"); $v=[Console]::ReadLine(); '+(mode==='save'?
    '[Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($v),$null,"CurrentUser"))':
@@ -65,6 +82,7 @@ function log(line){
  state.log=state.log.slice(-15)
 }
 function stop(){
+ ai.reset()
  const child=worker
  if(!child)return
  state.status='stopping'
@@ -72,14 +90,17 @@ function stop(){
  setTimeout(()=>{if(worker===child)child.kill()},5000).unref()
 }
 async function execute(cmd){
- const action=validate(cmd,state)
+ if(cmd.op==='ai')return patchCommand(cmd)
+ const action=cmd.op==='run'&&cmd.task==='link'&&ai.view().enabled&&!worker?
+   ['--linked',activityURL(cmd.value)]:validate(cmd,state)
  if(action.stop)return stop()
  if(!Array.isArray(action)){
    if(!worker?.connected)throw Error('Runner disconnesso')
    state.status='running';state.options=[]
    worker.send(action);return
  }
- if(worker)throw Error('Occupato')
+ if(worker||ai.view().working)throw Error('Occupato')
+ ai.reset();aiError=''
  let credentials
  if(cmd.task==='access'){
    if(!inbox||Date.now()<nextAccess)throw Error('Accesso non disponibile')
@@ -90,7 +111,10 @@ async function execute(cmd){
    if(stopping)return
  }
  state={id:randomUUID(),task:cmd.task,status:'running',start:Date.now(),log:[],options:[]}
- worker=fork(join(root,'alatin-local.mjs'),action,{cwd:root,env:{...process.env,ALATIN_SLOT:slot},silent:true,windowsHide:true,execArgv:[]})
+ const env={...process.env,ALATIN_SLOT:slot,IMPERIUM_AI:cmd.task!=='access'&&ai.view().enabled?'1':'0'}
+ delete env.ANTHROPIC_AUTH_TOKEN
+ delete env.ANTHROPIC_API_KEY
+ worker=fork(join(root,'alatin-local.mjs'),action,{cwd:root,env,silent:true,windowsHide:true,execArgv:[]})
  for(const input of [worker.stdout,worker.stderr])createInterface({input}).on('line',log)
  worker.on('error',()=>console.error('Errore di avvio'))
  worker.on('message',msg=>{
@@ -104,11 +128,13 @@ async function execute(cmd){
    }
    return
   }
+  if(msg.spec&&state.status==='running'){aiError='';ai.onRequest(msg);return}
   if(state.status!=='running'||!Array.isArray(msg.options))return
   if(msg.options.length>120){console.error('Restringi la ricerca.');stop();return}
   Object.assign(state,{status:'select',question:randomUUID(),prompt:'Scegli le attività',options:msg.options.map(s=>s.slice(0,170))})
  })
  worker.on('close',code=>{
+  ai.reset()
   credentials=null
   state.status=state.status==='stopping'?'stopped':code===0?'done':'error'
   state.end=Date.now();state.options=[];worker=null
@@ -128,9 +154,10 @@ async function main(){
  const supported=readFileSync(join(root,'alatin-local.mjs'),'utf8').includes('--phone-access')
  while(!stopping){
    if(supported&&!worker&&!inbox&&Date.now()>=nextAccess)inbox=await receiver()
+   if(!ai.view().working)ai.refresh().catch(()=>{})
    const start=Date.now()
    let data
-   try{data=await rpc('sync',{snapshot:{...state,accessKey:worker?null:inbox?.pub,accessV1:supported}})}
+   try{data=await rpc('sync',{snapshot:{...state,ai:preview(),accessKey:worker?null:inbox?.pub,accessV1:supported}})}
    catch{
      if(Date.now()-contact>30000)throw Error('Collegamento perso. Sessione interrotta.')
      await wait(3000);continue

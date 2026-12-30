@@ -27,7 +27,7 @@ Usa esclusivamente PC e profili di cui ti fidi. L’app e il PC trattano la pass
 ## Primo collegamento
 
 1. Sul PC configura il runner e accedi ad Alatin con il suo profilo Chrome. Chiudi la finestra del login.
-2. Metti questa cartella, chiamata `imperium`, accanto a `alatin-local.mjs`. Usa Node.js 22.12 o successivo su Windows. Il programma PC usa solo moduli integrati.
+2. Metti questa cartella, chiamata `imperium`, accanto a `alatin-local.mjs`. Usa la ZIP completa con la cartella pannello e Node.js 24 o successivo su Windows. Il programma PC usa solo moduli integrati.
 3. Sul telefono apri il sito HTTPS, crea un account con password univoca di almeno 12 caratteri, conferma l'email e registra l'autenticatore. Se usi un unico telefono puoi copiare la chiave manuale nell'autenticatore. Conserva un backup protetto del fattore. Il ripristino della password non rimuove il secondo fattore.
 4. Sul PC esegui `Avvia-Remoto.cmd`. Inserisci sul telefono il codice di cinque gruppi visualizzato per cinque minuti. Sul PC controlla attentamente l'indirizzo e digita `AUTORIZZO` solo se è il tuo. In caso di dubbi chiudi la finestra.
 5. Con la finestra aperta, prova **Test offline**. Le attività sul sito reale possono inviare risposte. Usa solo il tuo profilo e attività autorizzate. Non avviare un secondo runner con lo stesso profilo Chrome.
@@ -35,7 +35,7 @@ Usa esclusivamente PC e profili di cui ti fidi. L’app e il PC trattano la pass
 
 ## Installazione web
 
-- Usa il progetto Supabase indicato in config.mjs. La chiave nel client è pubblicabile. Non inserire mai chiavi amministrative. Su un nuovo progetto applica una volta la migrazione in supabase/migrations, abilita email con conferma, TOTP e password di almeno 12 caratteri lato server. Aggiorna anche il dominio in public/_headers.
+- Usa il progetto Supabase indicato in config.mjs. La chiave nel client è pubblicabile. Non inserire mai chiavi amministrative. Su un nuovo progetto applica in ordine tutte le migrazioni in supabase/migrations, abilita email con conferma, TOTP e password di almeno 12 caratteri lato server. Aggiorna anche il dominio in public/_headers.
 - Cloudflare Pages con build `npm run build`, cartella `dist`, ramo main e Node 22.12+ o 24. Configura l'URL HTTPS esatto in Authentication → URL Configuration su Supabase. Configura SMTP per poter inviare email a utenti esterni al team. Non autorizzare URL di anteprima non controllati.
 - Per sviluppo usa `npm ci`, `npm test`, `npm run dev`. I test usano un database PostgreSQL locale in memoria con identità simulate. La build si verifica con `npm run build`.
 - Pubblica soltanto dist. Proteggi gli account GitHub, Cloudflare e Supabase con MFA e limita chi può aggiornare il sito.
@@ -45,3 +45,9 @@ Usa esclusivamente PC e profili di cui ti fidi. L’app e il PC trattano la pass
 Le tabelle private hanno RLS attiva senza accesso diretto. Le funzioni SQL verificano proprietà, sessione attiva e secondo fattore. Il dispositivo conserva la sua credenziale protetta da DPAPI in %LOCALAPPDATA%\\Imperium. Il profilo Alatin resta sul computer. Il servizio inoltra stato, scelte, brevi righe del registro e dieci esiti recenti al progetto Supabase. Gli amministratori del progetto hanno privilegi elevati. Nessun accesso al desktop o al terminale è offerto dall'interfaccia.
 
 Ogni PC accetta un comando alla volta. Un comando non ritirato scade in 20 secondi. Attendi lo stato aggiornato prima di riprovare. I tempi dipendono dalla rete. La revoca non annulla operazioni già inviate al sito. In caso di perdita di rete prolungata il programma prova a fermare il runner. Prima di aprire il servizio ad altri verifica l'intero flusso con due account su dispositivi reali.
+
+## AI Patcher da telefono
+
+Aggiorna insieme il pannello Windows e il programma remoto. Ogni agente legge dal PC selezionato i modelli disponibili tramite FreeLLMAPI Desktop, gli stessi limiti e la cache del profilo. La web app non richiede chiavi API. Con il patcher abilitato, l’anteprima filtrata dell’esercizio, la proposta, lo stato e la cronologia sintetica passano da Supabase. Non inserire dati personali nelle risposte. Solo il pulsante di richiesta o il test avviano Claude Code. Una correzione salvata può essere riutilizzata automaticamente.
+
+Sul PC conferma i piani gratuiti solo se il tuo account non può generare addebiti. Le varianti OpenRouter con suffisso :free sono riconosciute automaticamente. Il catalogo è un filtro preventivo e non misura la quota residua di ogni servizio. In caso di 503 è previsto al massimo un secondo invio, preferendo un altro fornitore. Ogni invio conta nel limite giornaliero. Si può sempre compilare la proposta a mano.
