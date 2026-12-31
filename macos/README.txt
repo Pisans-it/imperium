@@ -1,4 +1,4 @@
-IMPERIUM PER macOS · Apple Silicon e Intel
+IMPERIUM 3.3.0 PER macOS · Apple Silicon e Intel
 
 1. Estrai tutta la ZIP in una cartella locale e mantieni i file insieme.
    È un pacchetto di script per Terminale, non un’app firmata o notarizzata.
@@ -10,6 +10,34 @@ IMPERIUM PER macOS · Apple Silicon e Intel
 3. Apri Apri-Alatin.command. Scegli un profilo ed entra in Alatin.
    I tre profili hanno cartelle separate in ~/Library/Application Support/Imperium.
    Per spegnere il pannello usa il pulsante di spegnimento nel browser.
+
+Imperium 3.3.0 · Novità e aggiornamento
+
+Chiudi il pannello e gli agenti remoti quando i profili sono inattivi.
+Estrai la ZIP in una nuova cartella scrivibile e conserva la precedente.
+Riavvia il programma dalla nuova cartella e ricarica la web app sul telefono.
+Il database delle risposte rimane nei dati dell’utente sullo stesso computer.
+Se cambi computer, esporta i JSON delle attività e importali nel nuovo pannello.
+Condividi solo le ZIP della release. La cartella usata può contenere dati personali.
+
+In Nuova attività scegli Cruciverba o Versioni. Attiva il profilo e seleziona
+la modalità. IA automatica è facoltativa e va scelta per ciascun profilo.
+Dopo la conferma di avvio, può inviare risposte errate ad Alatin senza revisione.
+Per controllarle prima di inviarle scegli IA su richiesta.
+
+Il runner cerca le risposte confermate e chiede al modello solo le definizioni
+mancanti. Verifica le tariffe delle tue chiavi prima di autorizzare i piani.
+Dopo un errore 503 può fare un solo tentativo con un modello di riserva.
+Ogni tentativo consuma il limite giornaliero. Se manca quota o il risultato
+non è utilizzabile, controlla la proposta nel pannello.
+
+Per i link diretti, dopo la conferma di Alatin il computer genera due file
+in Soluzioni/Cruciverba o Soluzioni/Versioni nella cartella estratta.
+Il TXT contiene le risposte in ordine di archiviazione. Il JSON conserva le
+associazioni con le domande ed è il formato consigliato per l’importazione.
+I file possono essere parziali e vengono rigenerati alla conferma successiva.
+I tre profili dello stesso utente condividono l’archivio. Anche dal telefono
+i file automatici vengono creati sul computer che esegue il runner.
 
 AI FACOLTATIVA
 Usa FreeLLMAPI Desktop per macOS dalla pagina ufficiale
@@ -35,10 +63,10 @@ attivo anteprime e risposte transitano su Supabase. Non inserire dati personali.
 
 Codice e aggiornamenti https://github.com/Pisans-it/imperium/releases
 
-## Archivio condiviso · Imperium 3.2
+## Archivio condiviso · Imperium 3.3
 
-In Soluzioni e AI Patcher attiva il profilo. Seleziona Cruciverba o Versioni,
-incolla il link diretto di Alatin e usa Apri attività. Per Enea usa il link
+In Nuova attività scegli Cruciverba o Versioni, attiva il profilo,
+incolla il link diretto di Alatin e conferma l’avvio. Per Enea usa il link
 diretto in questo pannello se vuoi creare un archivio esportabile.
 
 - Apprendimento. Compila le risposte nella scheda della proposta. Puoi prima
@@ -49,7 +77,9 @@ diretto in questo pannello se vuoi creare un archivio esportabile.
 - IA su richiesta. Riutilizza le risposte confermate. Sulle proposte mancanti
   puoi rispondere a mano o premere Chiedi all'AI. Rimangono i limiti impostati.
 
-Le tre modalità valgono per il profilo selezionato. Nessuna chiamata a modelli
+- IA automatica. Avvia il link per generare e inviare le risposte mancanti entro i limiti del profilo.
+
+Le quattro modalità valgono per il profilo selezionato. Nessuna chiamata a modelli
 in Offline o Apprendimento. Il catalogo locale può essere aggiornato senza
 generare risposte. Il runner compila solo i formati riconosciuti, fino a
 40 definizioni, 12 campi per modulo e 30 passaggi per versione, inclusi Continua.

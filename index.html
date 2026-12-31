@@ -61,9 +61,9 @@
 <p>Un solo tentativo aggiuntivo dopo un 503, preferendo un altro fornitore. Ogni tentativo conta. Pausa di 3 minuti sui tre profili. La disponibilità dipende dalle quote del PC.</p>
 <div id="aiInfo" role="status"></div>
 <section id="library" hidden>
-<label>Modalità del profilo<select id="archiveMode"><option value="offline">Offline · solo archivio</option><option value="learn">Apprendimento · manuale</option><option value="ai">IA su richiesta</option></select></label>
+<label>Modalità del profilo<select id="archiveMode"><option value="offline">Offline · solo archivio</option><option value="learn">Apprendimento · manuale</option><option value="ai">IA su richiesta</option><option value="auto" disabled>IA automatica</option></select></label>
 <p id="modeHint"></p>
-<div class="aiRow"><button type="button" id="gridTab" aria-pressed="true">Cruciverba</button><button type="button" id="textTab" aria-pressed="false">Versioni</button></div>
+<div hidden><button type="button" id="gridTab" aria-pressed="true">Cruciverba</button><button type="button" id="textTab" aria-pressed="false">Versioni</button></div>
 </section>
 <form id="aiLink" hidden><label for="aiURL">Nuovo cruciverba o versione</label><div class="aiRow"><input type="url" required id="aiURL" placeholder="https://app.alatin.it/verba-conserta/…"><button class="primary">Apri attività</button></div></form>
 <div id="archiveBox" hidden>

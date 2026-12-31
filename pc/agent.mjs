@@ -103,7 +103,7 @@ async function execute(cmd){
    worker.send(action);return
  }
  if(worker||ai.view().working)throw Error('Occupato')
- ai.reset();aiError=''
+ ai.reset(cmd.task==='link'&&cmd.automatic===true);aiError=''
  let credentials
  if(cmd.task==='access'){
    if(!inbox||Date.now()<nextAccess)throw Error('Accesso non disponibile')

@@ -1,10 +1,38 @@
 # Imperium
 
-[Scarica la versione Windows consigliata](https://github.com/Pisans-it/imperium/releases/latest/download/Alatin-Windows-Imperium-Mobile.zip) · [Scarica per macOS](https://github.com/Pisans-it/imperium/releases/download/v3.2.0-macos/Alatin-macOS-Imperium-Mobile.zip) · [Tutte le versioni](https://github.com/Pisans-it/imperium/releases)
+[Scarica la versione Windows consigliata](https://github.com/Pisans-it/imperium/releases/latest/download/Alatin-Windows-Imperium-Mobile.zip) · [Scarica per macOS](https://github.com/Pisans-it/imperium/releases/download/v3.3.0-macos/Alatin-macOS-Imperium-Mobile.zip) · [Tutte le versioni](https://github.com/Pisans-it/imperium/releases)
 
 [Apri Imperium](https://imperium-pisans.pages.dev/) dal telefono. Verifica sempre il dominio prima di inserire credenziali o codici.
 
-Pannello personale per Android, iPhone, iPad e PC. Ogni utente accede con email, password e codice TOTP. Il servizio per Windows e macOS si avvia solo a richiesta. È richiesto il runner locale Alatin 3.1, distribuito separatamente.
+## Imperium 3.3.0 · Novità e aggiornamento
+
+Chiudi il pannello e gli agenti remoti quando i profili sono inattivi.
+Estrai la ZIP in una nuova cartella scrivibile e conserva la precedente.
+Riavvia il programma dalla nuova cartella e ricarica la web app sul telefono.
+Il database delle risposte rimane nei dati dell’utente sullo stesso computer.
+Se cambi computer, esporta i JSON delle attività e importali nel nuovo pannello.
+Condividi solo le ZIP della release. La cartella usata può contenere dati personali.
+
+In Nuova attività scegli Cruciverba o Versioni. Attiva il profilo e seleziona
+la modalità. IA automatica è facoltativa e va scelta per ciascun profilo.
+Dopo la conferma di avvio, può inviare risposte errate ad Alatin senza revisione.
+Per controllarle prima di inviarle scegli IA su richiesta.
+
+Il runner cerca le risposte confermate e chiede al modello solo le definizioni
+mancanti. Verifica le tariffe delle tue chiavi prima di autorizzare i piani.
+Dopo un errore 503 può fare un solo tentativo con un modello di riserva.
+Ogni tentativo consuma il limite giornaliero. Se manca quota o il risultato
+non è utilizzabile, controlla la proposta nel pannello.
+
+Per i link diretti, dopo la conferma di Alatin il computer genera due file
+in Soluzioni/Cruciverba o Soluzioni/Versioni nella cartella estratta.
+Il TXT contiene le risposte in ordine di archiviazione. Il JSON conserva le
+associazioni con le domande ed è il formato consigliato per l’importazione.
+I file possono essere parziali e vengono rigenerati alla conferma successiva.
+I tre profili dello stesso utente condividono l’archivio. Anche dal telefono
+i file automatici vengono creati sul computer che esegue il runner.
+
+Pannello personale per Android, iPhone, iPad e PC. Ogni utente accede con email, password e codice TOTP. Il servizio per Windows e macOS si avvia solo a richiesta. Le ZIP per Windows e macOS includono il runner Alatin 3.1 e il pannello Imperium 3.3.0.
 
 [Codice su GitHub](https://github.com/Pisans-it/imperium) · [Pannello locale Windows](http://127.0.0.1:38731/) dopo aver aperto Apri-Alatin.cmd.
 
@@ -50,7 +78,7 @@ Ogni PC accetta un comando alla volta. Un comando non ritirato scade in 20 secon
 
 ## AI Patcher da telefono
 
-Aggiorna insieme il pannello locale e il programma remoto. Ogni agente legge dal PC selezionato i modelli disponibili tramite FreeLLMAPI Desktop, gli stessi limiti e la cache del profilo. La web app non richiede chiavi API. Con il patcher abilitato, l’anteprima filtrata dell’esercizio, la proposta, lo stato e la cronologia sintetica passano da Supabase. Non inserire dati personali nelle risposte. Solo la richiesta esplicita o il test avviano una chiamata AI. Cloudflare, Gonka e Cohere usano direttamente FreeLLMAPI. Gli altri fornitori passano da Claude Code. Una correzione salvata può essere riutilizzata automaticamente.
+Aggiorna insieme il pannello locale e il programma remoto. Ogni agente legge dal PC selezionato i modelli disponibili tramite FreeLLMAPI Desktop, gli stessi limiti e la cache del profilo. La web app non richiede chiavi API. Con il patcher abilitato, l’anteprima filtrata dell’esercizio, la proposta, lo stato e la cronologia sintetica passano da Supabase. Non inserire dati personali nelle risposte. In IA automatica la conferma iniziale autorizza le chiamate per l’attività. Nelle altre modalità il modello si attiva solo su richiesta o per un test. Cloudflare, Gonka e Cohere usano direttamente FreeLLMAPI. Gli altri fornitori passano da Claude Code. Una correzione salvata può essere riutilizzata automaticamente.
 
 Sul PC conferma i piani gratuiti solo se il tuo account non può generare addebiti. Le varianti OpenRouter con suffisso :free sono riconosciute automaticamente. Il catalogo è un filtro preventivo e non misura la quota residua di ogni servizio. In caso di 503 è previsto al massimo un secondo invio, preferendo un altro fornitore. Ogni invio conta nel limite giornaliero. Si può sempre compilare la proposta a mano.
 
@@ -58,10 +86,10 @@ Sul PC conferma i piani gratuiti solo se il tuo account non può generare addebi
 
 Avvia FreeLLMAPI Desktop e usa la tua chiave unificata con Claude Code sul gateway http://127.0.0.1:31415. Il patcher legge la coppia ANTHROPIC_BASE_URL e ANTHROPIC_AUTH_TOKEN dalla sessione o dalla sezione env di ~/.claude/settings.json dell’utente. Non inserire segreti nei file del progetto. Ogni computer usa il proprio catalogo. Il pannello locale e quello remoto mostrano un consiglio per il modello selezionato. Le prove sono indicative e non misurano la qualità delle traduzioni lunghe.
 
-## Archivio condiviso · Imperium 3.2
+## Archivio condiviso · Imperium 3.3
 
-In Soluzioni e AI Patcher attiva il profilo. Seleziona Cruciverba o Versioni,
-incolla il link diretto di Alatin e usa Apri attività. Per Enea usa il link
+In Nuova attività scegli Cruciverba o Versioni, attiva il profilo,
+incolla il link diretto di Alatin e conferma l’avvio. Per Enea usa il link
 diretto in questo pannello se vuoi creare un archivio esportabile.
 
 - Apprendimento. Compila le risposte nella scheda della proposta. Puoi prima
@@ -72,7 +100,9 @@ diretto in questo pannello se vuoi creare un archivio esportabile.
 - IA su richiesta. Riutilizza le risposte confermate. Sulle proposte mancanti
   puoi rispondere a mano o premere Chiedi all'AI. Rimangono i limiti impostati.
 
-Le tre modalità valgono per il profilo selezionato. Nessuna chiamata a modelli
+- IA automatica. Avvia il link per generare e inviare le risposte mancanti entro i limiti del profilo.
+
+Le quattro modalità valgono per il profilo selezionato. Nessuna chiamata a modelli
 in Offline o Apprendimento. Il catalogo locale può essere aggiornato senza
 generare risposte. Il runner compila solo i formati riconosciuti, fino a
 40 definizioni, 12 campi per modulo e 30 passaggi per versione, inclusi Continua.

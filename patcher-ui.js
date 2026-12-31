@@ -4,13 +4,44 @@ let state={},slot='',reviewKey='',device=''
 let transferring=false,draft=[],draftKey='',draftRows=[],download,grid=true
 function tab(isGrid){
  grid=isGrid
- $('gridTab').setAttribute('aria-pressed',String(grid))
- $('textTab').setAttribute('aria-pressed',String(!grid))
+ if(!quick.hidden)$('gridTab').setAttribute('aria-pressed',String(grid))
+ if(!quick.hidden)$('textTab').setAttribute('aria-pressed',String(!grid))
  $('aiURL').placeholder='https://app.alatin.it/'+(grid?'verba-conserta/…':'versioni/…')
  document.querySelector('label[for=aiURL]').textContent=grid?'Link del cruciverba':'Link della versione'
 }
-$('gridTab').onclick=()=>tab(true)
-$('textTab').onclick=()=>tab(false)
+const quick=document.createElement('fieldset')
+quick.id='quickActivity'
+quick.hidden=true
+$('tabs').after(quick)
+const moved=['library','aiLink','archiveBox'].map(id=>$(id))
+const anchor=document.createComment('Attività da link')
+$('library').before(anchor)
+const enable=$('aiEnabled').closest('label'),enableAnchor=document.createComment('Attivazione')
+enable.before(enableAnchor)
+const status=document.createElement('p')
+status.setAttribute('role','status')
+function closeQuick(){
+ quick.hidden=true
+ $('config').hidden=false
+ anchor.after(...moved)
+ enableAnchor.after(enable)
+}
+for(const button of $('tabs').children)button.addEventListener('click',closeQuick)
+for(const [id,path] of [['gridTab','M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18M9 9l6 6m-6 0 6-6'],['textTab','M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6']]){
+ const b=$(id)
+ b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+b.textContent
+ b.dataset.mode=id
+ $('tabs').append(b)
+ b.onclick=()=>{
+  const next=id==='gridTab'
+  if(next!==grid){$('aiURL').value='';$('draftAnswers').value='';clearFile()}
+  $('config').hidden=true
+  quick.hidden=false
+  quick.append(enable,...moved,status)
+  for(const other of $('tabs').children)other.setAttribute('aria-pressed',String(other===b))
+  tab(next)
+ }
+}
 $('aiURL').oninput=()=>tab($('aiURL').value.includes('/verba-conserta/'))
 function clearFile(){
  if(download)URL.revokeObjectURL(download)
@@ -88,12 +119,16 @@ function library(ai,busy){
  $('library').hidden=!ai.mode
  $('archiveBox').hidden=!ai.mode||busy
  if(!ai.mode)return
+ const automaticOption=$('archiveMode').querySelector('[value=auto]')
+ automaticOption.disabled=!ai.automaticSupported
+ automaticOption.textContent=ai.automaticSupported?'IA automatica':'IA automatica · aggiorna il PC'
  $('archiveMode').value=ai.mode
+ status.textContent=ai.enabled?ai.info:'Attiva il profilo per aprire il link.'
  $('archiveMode').disabled=busy
- $('manualBox').hidden=ai.mode==='offline'
- $('modeHint').textContent=({offline:'Nessuna IA. Se manca una risposta il runner si ferma. Serve Internet per Alatin.',learn:'Compila le risposte nel pannello. Nessuna chiamata IA.',ai:'Prima cerca in archivio. Il modello si attiva solo quando lo chiedi.'})[ai.mode]
- $('aiTest').hidden=ai.mode!=='ai'
- $('aiAsk').hidden=ai.mode!=='ai'
+ $('manualBox').hidden=['offline','auto'].includes(ai.mode)
+ $('modeHint').textContent=({auto:'Usa prima le risposte confermate. Invia le parti mancanti ai modelli gratuiti autorizzati e le risposte ad Alatin senza revisione. Limiti e modello in Soluzioni e AI Patcher. Salva TXT e JSON sul computer.',offline:'Nessuna IA. Se manca una risposta il runner si ferma. Serve Internet per Alatin.',learn:'Compila le risposte nel pannello. Nessuna chiamata IA.',ai:'Prima cerca in archivio. Il modello si attiva solo quando lo chiedi.'})[ai.mode]
+ $('aiTest').hidden=!['ai','auto'].includes(ai.mode)
+ $('aiAsk').hidden=ai.mode!=='ai'&&(ai.mode!=='auto'||ai.pending?.automatic)
  $('aiSave').hidden=!!ai.pending?.linked
  $('aiOnce').textContent=ai.pending?.linked?'Invia e salva se corretta':'Usa una volta'
  if(!$('aiURL').value)tab(grid)
@@ -118,14 +153,23 @@ $('aiLink').onsubmit=e=>{
  e.preventDefault()
  if(state.ai?.mode){
   if(grid!==$('aiURL').value.includes('/verba-conserta/')){show('Controlla il tipo di link.');return}
-  draft=state.ai.mode==='offline'?[]:$('draftAnswers').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+  draft=['offline','auto'].includes(state.ai.mode)?[]:$('draftAnswers').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
   draftKey=''
  }
- if(confirm('Aprire su Alatin e inviare le soluzioni disponibili? In modalità Offline sono incluse le importazioni non verificate.'))post({op:'run',task:'link',value:$('aiURL').value.trim()})
+ const automatic=state.ai?.mode==='auto'&&state.ai.automaticSupported===true
+ if($('archiveMode').value!==state.ai?.mode&&state.ai?.mode){show('Attendi il salvataggio della modalità.');return}
+ const message=automatic?'Profilo '+slot+' · Avviare IA automatica? Le domande mancanti saranno inviate ai fornitori autorizzati e le risposte ad Alatin senza revisione. Non inserire dati personali.':'Aprire su Alatin e inviare le soluzioni disponibili? In modalità Offline sono incluse le importazioni non verificate.'
+ if(confirm(message))post({op:'run',task:'link',automatic,value:$('aiURL').value.trim()})
 }
 function renderAI(next=state,profile=slot,online=true,id=profile){
  state=next
  if(id!==device||!next.ai){clearFile();draft=[];$('draftAnswers').value='';device=id;reviewKey='';$('aiURL').value='';slot=profile}
+ for(const id of ['gridTab','textTab']){
+  $(id).hidden=!state.ai?.mode
+  $(id).disabled=!online
+ }
+ quick.disabled=!online
+ if(!state.ai?.mode&&!quick.hidden)closeQuick()
  $('patcher').hidden=!state.ai
  $('aiFields').disabled=!online
  const ai=state.ai
@@ -161,8 +205,10 @@ function renderAI(next=state,profile=slot,online=true,id=profile){
  $('aiCheck').disabled=ai.working
  $('aiUndo').disabled=busy||!ai.undo
  $('aiLink').hidden=!ai.enabled||busy
+ $('aiLink').querySelector('button').textContent=ai.mode==='auto'?'Avvia IA automatica':'Apri attività'
  $('aiHistoryTitle').textContent='Cronologia · '+ai.entries+' patch in cache'
  $('aiHistory').replaceChildren(...ai.history.map(t=>{const l=document.createElement('li');l.textContent=t;return l}))
+ if(p?.automatic&&!p.manual){$('aiReview').hidden=true;reviewKey='';return}
  $('aiReview').hidden=!p
  if(!p){reviewKey='';$('aiAnswers').replaceChildren();$('aiText').textContent='';return}
  $('aiAsk').disabled=!ai.models.length||ai.working||!!p.attempted||ai.used>=ai.daily
