@@ -11,7 +11,7 @@ on:
           - macos-26-intel
           - macos-15
       digest:
-        description: SHA-256 archivio macOS 3.3.0
+        description: SHA-256 archivio macOS 3.3.1
         required: true
         type: string
 permissions: {}
@@ -28,11 +28,14 @@ jobs:
           EXPECTED: ${{ inputs.digest }}
         run: |
           [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/imperium.zip" https://github.com/Pisans-it/imperium/releases/download/v3.3.0-macos/Alatin-macOS-Imperium-Mobile.zip
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/imperium.zip" https://github.com/Pisans-it/imperium/releases/download/v3.3.1-macos/Alatin-macOS-Imperium-Mobile.zip
           echo "$EXPECTED  $RUNNER_TEMP/imperium.zip" | shasum -a 256 -c -
           ditto -x -k "$RUNNER_TEMP/imperium.zip" "$RUNNER_TEMP/Installazione Mac"
           cd "$RUNNER_TEMP/Installazione Mac/Alatin-macOS"
           for f in *.command imperium/*.command imperium.sh; do test -x "$f"; /bin/bash -n "$f"; done
+          test -f dipendenze/package.json
+          test -f dipendenze/package-lock.json
+          test ! -e alatin-bot
           ./00-Verifica.command
           ./01-Installa.command
           kc="$RUNNER_TEMP/test.keychain-db"

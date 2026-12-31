@@ -1,13 +1,30 @@
 # Imperium
 
-[Scarica la versione Windows consigliata](https://github.com/Pisans-it/imperium/releases/latest/download/Alatin-Windows-Imperium-Mobile.zip) · [Scarica per macOS](https://github.com/Pisans-it/imperium/releases/download/v3.3.0-macos/Alatin-macOS-Imperium-Mobile.zip) · [Tutte le versioni](https://github.com/Pisans-it/imperium/releases)
+[Scarica la versione Windows consigliata](https://github.com/Pisans-it/imperium/releases/latest/download/Alatin-Windows-Imperium-Mobile.zip) · [Scarica per macOS](https://github.com/Pisans-it/imperium/releases/download/v3.3.1-macos/Alatin-macOS-Imperium-Mobile.zip) · [Tutte le versioni](https://github.com/Pisans-it/imperium/releases)
 
 [Apri Imperium](https://imperium-pisans.pages.dev/) dal telefono. Verifica sempre il dominio prima di inserire credenziali o codici.
 
-## Imperium 3.3.0 · Novità e aggiornamento
+## Imperium 3.3.1 · Novità e aggiornamento
 
 Chiudi il pannello e gli agenti remoti quando i profili sono inattivi.
 Estrai la ZIP in una nuova cartella scrivibile e conserva la precedente.
+Conserva la cartella dipendenze accanto ad alatin-local.mjs. Contiene i
+file package.json e package-lock.json. L’installer aggiunge Playwright in
+dipendenze/node_modules. Se manca la cartella, estrai di nuovo la ZIP completa.
+
+Windows · Se aggiorni dalla 3.3.0, chiudi anche le finestre Chrome del runner.
+Prima del primo accesso, sullo stesso PC e con lo stesso utente Windows,
+copia dalla vecchia sottocartella alatin-bot le cartelle chrome-profile,
+chrome-profile-2 e chrome-profile-3 (se presenti) nella cartella dipendenze
+della nuova installazione.
+Se avevi già rinominato la sottocartella, usa la vecchia dipendenze come origine.
+Non sovrascrivere profili esistenti. Non copiare node_modules e non condividere
+le cartelle dei profili, che possono contenere sessioni di accesso.
+Esegui 01-Installa-Base.cmd e verifica il risultato con 00-Verifica.cmd.
+
+macOS · Esegui 01-Installa.command nella cartella estratta. I profili restano
+in ~/Library/Application Support/Imperium e non vanno spostati.
+
 Riavvia il programma dalla nuova cartella e ricarica la web app sul telefono.
 Il database delle risposte rimane nei dati dell’utente sullo stesso computer.
 Se cambi computer, esporta i JSON delle attività e importali nel nuovo pannello.
@@ -32,7 +49,7 @@ I file possono essere parziali e vengono rigenerati alla conferma successiva.
 I tre profili dello stesso utente condividono l’archivio. Anche dal telefono
 i file automatici vengono creati sul computer che esegue il runner.
 
-Pannello personale per Android, iPhone, iPad e PC. Ogni utente accede con email, password e codice TOTP. Il servizio per Windows e macOS si avvia solo a richiesta. Le ZIP per Windows e macOS includono il runner Alatin 3.1 e il pannello Imperium 3.3.0.
+Pannello personale per Android, iPhone, iPad e PC. Ogni utente accede con email, password e codice TOTP. Il servizio per Windows e macOS si avvia solo a richiesta. Le ZIP per Windows e macOS includono il runner Alatin 3.1 e il pannello Imperium 3.3.1.
 
 [Codice su GitHub](https://github.com/Pisans-it/imperium) · [Pannello locale Windows](http://127.0.0.1:38731/) dopo aver aperto Apri-Alatin.cmd.
 

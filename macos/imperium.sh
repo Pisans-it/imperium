@@ -7,7 +7,7 @@ fail(){ printf '%s\n' "$*" >&2; exit 1; }
 [[ "$(uname -s)" == Darwin ]] || fail "Questa versione è per macOS."
 node_ok(){ command -v node >/dev/null && command -v npm >/dev/null && node -e 'process.exit(Number(process.versions.node.split(".")[0])>=24?0:1)'; }
 chrome_ok(){ [[ -x '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' ]]; }
-pw_ok(){ node -e 'process.exit(require("./alatin-bot/node_modules/playwright/package.json").version==="1.65.2"?0:1)' 2>/dev/null; }
+pw_ok(){ node -e 'process.exit(require("./dipendenze/node_modules/playwright/package.json").version==="1.65.2"?0:1)' 2>/dev/null; }
 case "${1:-}" in
  check)
   if node_ok; then echo "Node $(node -v) e npm disponibili"; else echo "Installa Node.js 24 o successivo"; fi
@@ -28,7 +28,7 @@ case "${1:-}" in
    if ! chrome_ok; then brew install --cask google-chrome; fi
   fi
   node_ok && chrome_ok || fail "Controlla Node.js 24+ e Google Chrome in Applicazioni."
-  (cd alatin-bot && npm ci --no-audit --no-fund --ignore-scripts)
+  (cd dipendenze && npm ci --no-audit --no-fund --ignore-scripts)
   node alatin-local.mjs --test
   echo "Installazione completata. Apri Apri-Alatin.command."
   exit 0;;

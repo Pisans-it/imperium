@@ -1,4 +1,4 @@
-IMPERIUM 3.3.0 PER macOS · Apple Silicon e Intel
+IMPERIUM 3.3.1 PER macOS · Apple Silicon e Intel
 
 1. Estrai tutta la ZIP in una cartella locale e mantieni i file insieme.
    È un pacchetto di script per Terminale, non un’app firmata o notarizzata.
@@ -11,10 +11,17 @@ IMPERIUM 3.3.0 PER macOS · Apple Silicon e Intel
    I tre profili hanno cartelle separate in ~/Library/Application Support/Imperium.
    Per spegnere il pannello usa il pulsante di spegnimento nel browser.
 
-Imperium 3.3.0 · Novità e aggiornamento
+Imperium 3.3.1 · Novità e aggiornamento
 
 Chiudi il pannello e gli agenti remoti quando i profili sono inattivi.
 Estrai la ZIP in una nuova cartella scrivibile e conserva la precedente.
+Conserva la cartella dipendenze accanto ad alatin-local.mjs. Contiene i
+file package.json e package-lock.json. L’installer aggiunge Playwright in
+dipendenze/node_modules. Se manca la cartella, estrai di nuovo la ZIP completa.
+
+macOS · Esegui 01-Installa.command nella cartella estratta. I profili restano
+in ~/Library/Application Support/Imperium e non vanno spostati.
+
 Riavvia il programma dalla nuova cartella e ricarica la web app sul telefono.
 Il database delle risposte rimane nei dati dell’utente sullo stesso computer.
 Se cambi computer, esporta i JSON delle attività e importali nel nuovo pannello.

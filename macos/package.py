@@ -12,6 +12,8 @@ with ZipFile(sys.argv[1]) as source, ZipFile(out, 'w') as archive:
         info.external_attr = (0o100755 if name.endswith(('.command', '.sh')) else 0o100644) << 16
         archive.writestr(info, text.replace('\r\n', '\n').encode(), ZIP_DEFLATED)
 
+    for manifest in ('package.json', 'package-lock.json'):
+        source.getinfo('Alatin-Windows/dipendenze/' + manifest)
     for entry in source.namelist():
         name = entry.removeprefix('Alatin-Windows/')
         if not name.endswith(('.mjs','.js','.css','.html','.svg','.md','.json')):
